@@ -45,7 +45,7 @@ Status: `todo`, `in progress`, `done`. On 2026-12-26 I asked for phases 4 to 6 t
 - [x] `run.py` runs phases 1 to 4
 - [x] 2-page Power BI dashboard built as project files
 - [x] Open the dashboard in Power BI Desktop, load the data and check both pages against the database
-- [ ] Look once more after the style changes (darker titles, wider table)
+- [x] Look once more after the style changes (darker titles, wider table)
 
 ## Phase 5: Ask in English
 - [x] Question -> SQL -> answer, always showing the SQL
