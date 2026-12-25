@@ -7,7 +7,7 @@ Status: `todo`, `in progress`, `done`. On 2026-12-26 I asked for phases 4 to 6 t
 | 1. Convert and load | done |
 | 2. Clean | done |
 | 3. Model | done |
-| 4. Audit rules and dashboard | built, dashboard not opened yet |
+| 4. Audit rules and dashboard | done |
 | 5. Ask in English | built, accuracy not measured yet |
 | 6. AI audit note | built, not tried with the real LLM yet |
 
@@ -44,7 +44,8 @@ Status: `todo`, `in progress`, `done`. On 2026-12-26 I asked for phases 4 to 6 t
 - [x] Same person ordered and received (ignore batch users and "NONE"): 2,372
 - [x] `run.py` runs phases 1 to 4
 - [x] 2-page Power BI dashboard built as project files
-- [ ] Open the dashboard in Power BI Desktop, load the data and check both pages
+- [x] Open the dashboard in Power BI Desktop, load the data and check both pages against the database
+- [ ] Look once more after the style changes (darker titles, wider table)
 
 ## Phase 5: Ask in English
 - [x] Question -> SQL -> answer, always showing the SQL

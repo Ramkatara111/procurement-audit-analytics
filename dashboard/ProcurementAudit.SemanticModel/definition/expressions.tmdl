@@ -1,4 +1,10 @@
 expression Server = "localhost" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: d951c957-ef07-4a87-be39-71337189baf4
+
+	annotation PBI_ResultType = Text
 
 expression Database = "procurement_audit" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: e6753d2e-7b70-41a2-928d-6edfcf6a2af7
+
+	annotation PBI_ResultType = Text
 

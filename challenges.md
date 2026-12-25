@@ -26,5 +26,10 @@ No real problem came up in this phase, so there is nothing to record.
 
 ## Phases 4 to 6
 
-No real problem in the data or code is recorded yet. Still untested on 2026-12-26: opening
-the dashboard in Power BI Desktop, and calls to the real LLM. Add problems here if they appear.
+### 3. Power BI refused to open the dashboard
+- **Problem:** Power BI showed "TMDL Format Error: InvalidValueFormat" for `model.tmdl`, line 3, and opened an empty report.
+- **Cause:** one setting had a value that does not exist: `powerBIDataSource_V3`. The right value is `powerBI_V3`. The report files had been checked against Microsoft's schemas, but the data model files could not be checked outside Power BI.
+- **Fix:** corrected the value. The dashboard then opened, loaded the data, and its numbers matched the database.
+- **Learned:** a file is only proven when the real program opens it. The error message gave the exact file and line, so read it first.
+
+Still untested on 2026-12-26: calls to the real LLM.

@@ -1,13 +1,16 @@
 table dim_user
+	lineageTag: a90554ff-f938-4fc9-96d1-de06bb557615
 
 	column user_id
 		dataType: string
 		isKey
+		lineageTag: 2b8ea7cd-63ec-47fd-9e1a-dbb1b99b6118
 		summarizeBy: none
 		sourceColumn: user_id
 
 	column user_type
 		dataType: string
+		lineageTag: b37f4e28-5e4a-42e5-8ad9-11d6f1708fd2
 		summarizeBy: none
 		sourceColumn: user_type
 
@@ -20,3 +23,4 @@ table dim_user
 				    Columns = Table.SelectColumns(Data, {"user_id", "user_type"})
 				in
 				    Columns
+

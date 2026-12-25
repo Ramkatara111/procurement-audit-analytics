@@ -1,13 +1,16 @@
 table dim_vendor
+	lineageTag: 6c6912b4-066d-412a-83c6-15c3af1abc02
 
 	column vendor_id
 		dataType: string
 		isKey
+		lineageTag: d66e3828-5130-4554-8482-18f92d60e078
 		summarizeBy: none
 		sourceColumn: vendor_id
 
 	column vendor_name
 		dataType: string
+		lineageTag: fa966997-b92a-4288-9674-8701fbc3a150
 		summarizeBy: none
 		sourceColumn: vendor_name
 
@@ -20,3 +23,6 @@ table dim_vendor
 				    Columns = Table.SelectColumns(Data, {"vendor_id", "vendor_name"})
 				in
 				    Columns
+
+	annotation PBI_ResultType = Table
+

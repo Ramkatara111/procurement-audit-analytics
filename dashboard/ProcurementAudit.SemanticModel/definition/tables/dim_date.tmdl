@@ -1,41 +1,53 @@
 table dim_date
+	lineageTag: f7ceba22-3f99-46c3-bad6-0b1298be32cb
 	dataCategory: Time
 
 	column date_day
 		dataType: dateTime
 		isKey
 		formatString: yyyy-mm-dd
+		lineageTag: 79e53024-2ebf-48dd-9a91-d8b51bc65d76
 		summarizeBy: none
 		sourceColumn: date_day
 
+		annotation UnderlyingDateTimeDataType = Date
+
 	column year
 		dataType: int64
+		lineageTag: 717768d3-82c2-4e84-8f14-2672274288e0
 		summarizeBy: none
 		sourceColumn: year
 
 	column quarter
 		dataType: int64
+		lineageTag: e28ca9fa-50b0-4a6f-973d-bb83c50a7111
 		summarizeBy: none
 		sourceColumn: quarter
 
 	column month
 		dataType: int64
+		lineageTag: 6519c4cf-b4ab-4b3b-91e7-bff50dd0b586
 		summarizeBy: none
 		sourceColumn: month
 
 	column month_start
 		dataType: dateTime
 		formatString: mmm yyyy
+		lineageTag: 78409d2c-eafb-40ee-ac45-5a6c0dfa2e13
 		summarizeBy: none
 		sourceColumn: month_start
 
+		annotation UnderlyingDateTimeDataType = Date
+
 	column weekday
 		dataType: int64
+		lineageTag: fec9b223-09d5-43a3-b153-2cce1892655d
 		summarizeBy: none
 		sourceColumn: weekday
 
 	column is_weekend
 		dataType: boolean
+		lineageTag: 0cbaab06-2354-4d65-9b68-447e3a52fce0
 		summarizeBy: none
 		sourceColumn: is_weekend
 
@@ -49,3 +61,4 @@ table dim_date
 				    Dates = Table.TransformColumnTypes(Columns, {{"date_day", type date}, {"month_start", type date}})
 				in
 				    Dates
+

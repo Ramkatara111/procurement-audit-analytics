@@ -128,6 +128,17 @@
                   "Value": "'Flag rate (flagged / simple)'"
                 }
               }
+            },
+            "fontColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#1F2937'"
+                    }
+                  }
+                }
+              }
             }
           }
         }

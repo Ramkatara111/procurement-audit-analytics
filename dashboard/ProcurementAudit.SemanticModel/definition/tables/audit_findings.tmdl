@@ -1,17 +1,21 @@
 table audit_findings
+	lineageTag: 9cbd702e-37ce-4631-aaf7-04a18ca10c1a
 
 	column rule_name
 		dataType: string
+		lineageTag: 57f73916-26a2-477f-b23c-f00fdc74b574
 		summarizeBy: none
 		sourceColumn: rule_name
 
 	column po_item_id
 		dataType: string
+		lineageTag: 0faf48bd-4b5d-435e-9fe9-26a16c1ea36a
 		summarizeBy: none
 		sourceColumn: po_item_id
 
 	column rule
 		dataType: string
+		lineageTag: 7abffeea-e8bc-4385-8254-98100504b35f
 		summarizeBy: none
 		sourceColumn: rule
 
@@ -25,3 +29,4 @@ table audit_findings
 				    Labelled = Table.AddColumn(Columns, "rule", each if [rule_name] = "rule_1_paid_before_goods" then "Paid before goods arrived" else if [rule_name] = "rule_2_price_changed" then "Price changed after ordering" else if [rule_name] = "rule_3_same_person" then "Same person ordered and received" else [rule_name], type text)
 				in
 				    Labelled
+

@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Report",
+    "displayName": "ProcurementAudit"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "4e722da6-546b-4c7d-9b23-edc4d6437f28"
+  }
+}

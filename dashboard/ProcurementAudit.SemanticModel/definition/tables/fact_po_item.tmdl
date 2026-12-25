@@ -1,90 +1,116 @@
 table fact_po_item
+	lineageTag: e3c1d99d-cc0a-4f80-8522-4f48e6478ed2
 
 	/// Every accepted order item
 	measure 'Order items' = COUNTROWS(fact_po_item)
 		formatString: #,0
+		lineageTag: 41efe375-bf9a-490b-8dad-528db9661efa
 
 	/// The items that the audit rules check
 	measure 'Simple items' = CALCULATE([Order items], fact_po_item[status] = "simple")
 		formatString: #,0
+		lineageTag: 5a1c25c2-4309-4b3b-8033-8b0aea2005df
 
 	/// Items that break at least one rule. An item with two findings counts once
 	measure 'Flagged items' = DISTINCTCOUNT(audit_findings[po_item_id])
 		formatString: #,0
+		lineageTag: 8370a7a9-614f-4d16-83b7-03adb320a693
 
 	/// Flagged items divided by simple items
 	measure 'Flag rate' = DIVIDE([Flagged items], [Simple items])
 		formatString: 0.00%
+		lineageTag: fcb44354-b53c-4a78-b76f-ee8412d89aba
 
 	column po_item_id
 		dataType: string
 		isKey
+		lineageTag: 4cf4a6f8-acaa-4ff1-bf65-0989304fb636
 		summarizeBy: none
 		sourceColumn: po_item_id
 
 	column po_number
 		dataType: string
+		lineageTag: 118a749a-0a43-4775-91e1-9e8a9dfe28b8
 		summarizeBy: none
 		sourceColumn: po_number
 
 	column vendor_id
 		dataType: string
+		lineageTag: f225e998-3192-41e1-9a3a-998686d9b815
 		summarizeBy: none
 		sourceColumn: vendor_id
 
 	column order_date
 		dataType: dateTime
 		formatString: yyyy-mm-dd
+		lineageTag: b98687d3-0737-458f-ad30-04b096857d2f
 		summarizeBy: none
 		sourceColumn: order_date
 
+		annotation UnderlyingDateTimeDataType = Date
+
 	column company
 		dataType: string
+		lineageTag: d6e9f118-03df-447b-b795-823496206a22
 		summarizeBy: none
 		sourceColumn: company
 
 	column item_category
 		dataType: string
+		lineageTag: fb900a61-7b2b-4eb3-9f97-53240d75e064
 		summarizeBy: none
 		sourceColumn: item_category
 
 	column spend_area
 		dataType: string
+		lineageTag: 4c0616d6-ca5f-43a3-8f1e-22564ac03ed2
 		summarizeBy: none
 		sourceColumn: spend_area
 
 	column status
 		dataType: string
+		lineageTag: 79de7831-dbf5-4f71-87d7-d148bf7d2743
 		summarizeBy: none
 		sourceColumn: status
 
 	column created_by
 		dataType: string
+		lineageTag: 7a2b53e3-c81c-4fc8-9db1-99aec38d92db
 		summarizeBy: none
 		sourceColumn: created_by
 
 	column goods_received_by
 		dataType: string
+		lineageTag: 9bb4b383-3a56-4907-80f9-9d9b404816f7
 		summarizeBy: none
 		sourceColumn: goods_received_by
 
 	column goods_receipt_date
 		dataType: dateTime
 		formatString: yyyy-mm-dd
+		lineageTag: e19e979c-5d9d-4fa6-9760-d585ec1ee002
 		summarizeBy: none
 		sourceColumn: goods_receipt_date
+
+		annotation UnderlyingDateTimeDataType = Date
 
 	column payment_date
 		dataType: dateTime
 		formatString: yyyy-mm-dd
+		lineageTag: 48b245a7-350f-490a-bf6b-0fabeb6b50f7
 		summarizeBy: none
 		sourceColumn: payment_date
+
+		annotation UnderlyingDateTimeDataType = Date
 
 	column last_price_change_date
 		dataType: dateTime
 		formatString: yyyy-mm-dd
+		lineageTag: e4293e55-0776-4a63-bddc-edde7bc239d6
 		summarizeBy: none
 		sourceColumn: last_price_change_date
+
+		annotation UnderlyingDateTimeDataType = Date
 
 	partition fact_po_item = m
 		mode: import
@@ -97,3 +123,4 @@ table fact_po_item
 				    Renamed = Table.RenameColumns(Dates, {{"goods_receipt_at_utc", "goods_receipt_date"}, {"clear_invoice_at_utc", "payment_date"}, {"last_price_change_at_utc", "last_price_change_date"}})
 				in
 				    Renamed
+
