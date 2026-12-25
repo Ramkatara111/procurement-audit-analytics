@@ -23,16 +23,18 @@ py -3.14 -m venv .venv
 .\.venv\Scripts\python.exe scripts\setup_db.py       # once: creates database and .env
 .\.venv\Scripts\python.exe run.py --sample 1000      # quick test, no load
 .\.venv\Scripts\python.exe run.py                    # full pipeline
-.\.venv\Scripts\python.exe run.py --from-phase 3     # start at a later phase, reuse earlier results
+.\.venv\Scripts\python.exe run.py --from-phase 4     # start at a later phase, reuse earlier results
 .\.venv\Scripts\python.exe -m pytest                 # tests
+.\.venv\Scripts\python.exe scripts\run_sql.py sql\rules\rule_1_paid_before_goods.sql   # try a query, read-only
+.\.venv\Scripts\python.exe scripts\setup_reader.py   # once: read-only user for app and Power BI
+.\.venv\Scripts\python.exe -m streamlit run app.py    # the app
+.\.venv\Scripts\python.exe -m evaluation.run_evaluation # 50 LLM calls, costs money: ask first
 ```
 
 ## Rules
-- One phase at a time. Explain the approach before coding. Stop after each phase
-  until the owner says "next". End each phase with 3 questions to check understanding.
+- The owner wants finished work, not exercises (changed 2026-12-26). Do the work, explain it
+  in `explain.md`, and ask only for passwords, keys or steps that only they can do.
 - After each phase: tests pass, update all five documents, commit.
-- **Phase 4 SQL is written by the owner.** Give the task and hints, then review.
-  Do not show the answer unless asked.
 - One command (`run.py`) must run phases 1 to 4.
 - Never invent results. Show real output.
 - Never commit `.env`, passwords, API keys or `data/`.
@@ -42,6 +44,10 @@ py -3.14 -m venv .venv
 - `raw_events`: source as text. `clean_events`: correct types. `rejected_events`: bad items with a reason.
 - `fact_po_item`: one row per order item, with `status`. `dim_vendor`, `dim_user`, `dim_date`.
 - "open" means not paid in this data, never "unpaid debt" or "late".
+
+- `audit_findings`: one row per rule and flagged item. Rules are in `sql/rules/`.
+- LLM code only in `src/llm.py`. Business words only in `config/metrics.md`.
+- `dashboard/`: Power BI project (PBIP), text files.
 
 ## Data rules
 - 251,734 order items (`<trace>`), 1,595,923 events (`<event>`).

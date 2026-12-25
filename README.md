@@ -1,0 +1,32 @@
+# Procurement Audit Analytics
+
+Finds risky purchase orders in real data (BPI Challenge 2019: 251,734 order items,
+1.6 million events) with SQL rules, shows them in Power BI, and answers questions in English.
+
+```
+XES file -> CSV -> PostgreSQL (raw -> clean -> star schema -> audit findings) -> Power BI
+                                                                              -> Streamlit app + LLM
+```
+
+| Finding (only simple orders are checked) | Order items |
+|---|---|
+| Paid before goods arrived | 14 |
+| Price changed after ordering | 7,639 |
+| Same person ordered and received | 2,372 |
+
+A flag means "check this item", not "something is wrong". Money values are anonymised.
+
+## Run it (Windows, PostgreSQL 18, Python 3.14)
+Put `BPI_Challenge_2019.xes` in `data/raw/`, then:
+```powershell
+py -3.14 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe scripts\setup_db.py       # once, asks for the postgres password
+.\.venv\Scripts\python.exe scripts\setup_reader.py   # once, creates the read-only user
+.\.venv\Scripts\python.exe run.py                    # phases 1 to 4
+.\.venv\Scripts\python.exe -m pytest                 # tests
+.\.venv\Scripts\python.exe -m streamlit run app.py   # app, needs ANTHROPIC_API_KEY in .env
+```
+Dashboard: open `dashboard/ProcurementAudit.pbip` in Power BI Desktop.
+
+More: [how it works](explain.md), [decisions](decision.md), [problems and fixes](challenges.md), [plan](plan.md).

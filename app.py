@@ -1,0 +1,65 @@
+"""The web app. Start it with:  .venv\\Scripts\\python.exe -m streamlit run app.py"""
+import pandas as pd
+import streamlit as st
+
+from src.ask import ask
+from src.audit import RULES
+from src.audit_note import RULE_TEXT, write_note
+from src.config import connect
+from src.llm import LLMError
+
+st.set_page_config(page_title="Procurement Audit Analytics", layout="wide")
+st.title("Procurement Audit Analytics")
+st.caption("BPI Challenge 2019 data. Money values are anonymised, so they are not real euros.")
+
+question_tab, note_tab = st.tabs(["Ask a question", "Audit note"])
+
+with question_tab:
+    with st.form("ask"):
+        question = st.text_input("Your question in English",
+                                 placeholder="How many simple orders were paid before the goods arrived?")
+        asked = st.form_submit_button("Ask", type="primary")
+    if asked and question.strip():
+        try:
+            with st.spinner("Writing and running the SQL..."):
+                result = ask(question)
+        except LLMError as error:
+            st.error(str(error))
+        else:
+            if result.answered:
+                st.write(result.message)
+                st.dataframe(pd.DataFrame(result.rows, columns=result.columns), hide_index=True)
+                if result.cut_off:
+                    st.warning("Only the first 200 rows are shown.")
+            else:
+                st.warning(result.message)
+            if result.sql:
+                st.subheader("SQL used")
+                st.code(result.sql, language="sql")
+
+with note_tab:
+    st.write("SQL has already flagged these order items. The LLM only explains the facts, "
+             "and every date and number is checked against the database.")
+    rule = st.selectbox("Rule", RULES, format_func=lambda r: RULE_TEXT[r])
+    with connect(reader=True) as conn:
+        flagged = [r[0] for r in conn.execute(
+            "SELECT po_item_id FROM audit_findings WHERE rule_name = %s ORDER BY 1 LIMIT 100",
+            (rule,)).fetchall()]
+    item = st.selectbox("Order item (first 100)", flagged)
+    if st.button("Write audit note", type="primary", disabled=item is None):
+        try:
+            with st.spinner("Writing and checking the note..."):
+                facts, note, problems = write_note(item)
+        except LLMError as error:
+            st.error(str(error))
+        else:
+            if note:
+                st.success("Every date, number and id in this note matches the database.")
+                st.write(note.what_happened)
+                st.write(f"**What to check:** {note.what_to_check}")
+            else:
+                st.error("The note failed the check, so it is not shown: " + "; ".join(problems))
+            st.subheader("Facts from the database")
+            st.table(pd.DataFrame(
+                [(k, "; ".join(v) if isinstance(v, list) else str(v)) for k, v in facts.items()],
+                columns=["fact", "value"]))

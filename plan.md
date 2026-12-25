@@ -1,15 +1,15 @@
 # Plan
 
-Status: `todo`, `in progress`, `done`. Work stops after each phase until I say "next".
+Status: `todo`, `in progress`, `done`. On 2026-12-26 I asked for phases 4 to 6 to be built without stopping.
 
 | Phase | Status |
 |---|---|
 | 1. Convert and load | done |
 | 2. Clean | done |
 | 3. Model | done |
-| 4. Audit rules and dashboard | todo |
-| 5. Ask in English | todo |
-| 6. AI audit note | todo |
+| 4. Audit rules and dashboard | built, dashboard not opened yet |
+| 5. Ask in English | built, accuracy not measured yet |
+| 6. AI audit note | built, not tried with the real LLM yet |
 
 ## Phase 1: Convert and load
 - [x] Check the MD5
@@ -39,23 +39,22 @@ Status: `todo`, `in progress`, `done`. Work stops after each phase until I say "
 - [x] Tests, docs, commit
 
 ## Phase 4: Audit rules and dashboard (simple orders only)
-I write this SQL. Claude gives the task and hints, then reviews.
-- [ ] Paid before goods arrived (compare dates, not times)
-- [ ] Price changed after ordering
-- [ ] Same person ordered and received (ignore batch users and "NONE")
-- [ ] 2-page Power BI dashboard
-- [ ] `run.py` runs phases 1 to 4
-- [ ] Tests, docs, commit
+- [x] Paid before goods arrived (compare dates, not times): 14
+- [x] Price changed after ordering: 7,639
+- [x] Same person ordered and received (ignore batch users and "NONE"): 2,372
+- [x] `run.py` runs phases 1 to 4
+- [x] 2-page Power BI dashboard built as project files
+- [ ] Open the dashboard in Power BI Desktop, load the data and check both pages
 
 ## Phase 5: Ask in English
-- [ ] Question -> SQL -> answer, always showing the SQL
-- [ ] Metric definitions in one file
-- [ ] Read-only database user, SELECT only, approved tables, row limit, timeout
-- [ ] "I can't answer that" when data is missing
-- [ ] 25 questions with known answers: real accuracy with and without the definitions
-- [ ] Tests, docs, commit
+- [x] Question -> SQL -> answer, always showing the SQL
+- [x] Metric definitions in one file: `config/metrics.md`
+- [x] Read-only database user, SELECT only, approved tables, row limit, timeout
+- [x] "I can't answer that" when data is missing
+- [x] 25 questions with known answers
+- [ ] Measure the real accuracy with and without the definitions (needs an API key)
 
 ## Phase 6: AI audit note
-- [ ] LLM explains orders already flagged by SQL, using only the given facts
-- [ ] Check every date and number against the database
-- [ ] Tests, docs, commit
+- [x] LLM explains orders already flagged by SQL, using only the given facts
+- [x] Check every date and number against the database
+- [ ] Try it with the real LLM (needs an API key)

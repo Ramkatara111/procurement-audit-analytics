@@ -288,3 +288,131 @@ and also open. The first match wins, so each item is counted exactly once."
 **Why a date table?**
 "It has every day, also days without orders, so charts have no gaps. Power BI also
 needs one for time calculations."
+
+### Practice questions after Phase 3
+
+**1. What is one row in `fact_po_item`, and how did we get there from events?**
+"One row is one order item. I grouped the events by order item and used counts and
+first times for each kind of event."
+
+**2. A consignment item has no payment. Which status does it get?**
+"`out_of_scope`. The CASE checks that first and stops at the first match, so it never
+reaches `open`."
+
+**3. Why run the rules only on `simple` items, and what about the `complex` ones?**
+"With one receipt and one payment I know they belong together. For the 15,241 complex
+items I do not, so I report that they were not checked."
+
+## Phase 4: Audit rules and dashboard
+
+Each rule is one short `SELECT` in `sql/rules/`. `src/audit.py` runs all three and
+saves the result in `audit_findings`: one row per rule and order item.
+
+| Rule | Condition | Flagged | Share of 167,887 simple items |
+|---|---|---|---|
+| 1. Paid before goods arrived | payment date < goods receipt date | 14 | 0.01% |
+| 2. Price changed after ordering | last price change > order time | 7,639 | 4.55% |
+| 3. Same person ordered and received | same user, and the user is human | 2,372 | 1.41% |
+
+Together that is 9,931 different order items (5.92%). 94 of them break two rules.
+
+**Rule 1.** `::date` removes the time, so the same day is not a violation. In the 14
+cases the payment came 31 days early in the middle case (the median), and 162 days at most.
+With Central European dates the result is also 14, so the time zone does not change it.
+
+**Rule 2.** If the price never changed, the column is `NULL`. A comparison with `NULL`
+is never true, so those items are left out. 26 items had a price change in the same
+minute as the order. They are not flagged, because "after" cannot be proven.
+
+**Rule 3.** The join to `dim_user` keeps only humans. It leaves out 128 items that a
+batch user both created and received. Only 36 people are behind the 2,372 findings,
+and 5 of them make up 1,953 (82%).
+
+**The dashboard** is in `dashboard/`. It is saved as text files (a Power BI project), so
+git can show every change. Page 1 is the overview, page 2 the flagged items in detail.
+
+### Interview questions
+
+**Does a flag prove that something is wrong?**
+"No. It shows where to look. A price change can be a normal correction, and a small
+office may have one person for both jobs. An auditor must check the documents."
+
+**What was your most interesting finding?**
+"The same-person rule. 2,372 orders were created and received by the same person, and
+five users make up 82 percent of them. That is a segregation of duties question, and an
+auditor can check five users much faster than two thousand orders."
+
+**What is segregation of duties?**
+"One person should not control a whole process. If the same person orders and confirms
+the delivery, they could confirm goods that never arrived."
+
+**Why only 14 cases of paid before goods?**
+"The rule only checks simple orders, which have one receipt and one payment. In a 3-way
+match, the invoice is normally held until the goods are recorded, so few cases is what I
+would expect."
+
+**Why do you count distinct order items for the flag rate?**
+"Because 94 items break two rules. Adding the three numbers would count them twice."
+
+## Phase 5: Ask in English
+
+```
+question -> LLM writes SQL -> safety checks -> read-only database user -> answer + SQL
+```
+
+The LLM never gives the answer. It only writes the SQL, and the numbers come from the
+database. The app always shows the SQL.
+
+| Protection | How |
+|---|---|
+| Read only | The database user `procurement_reader` only has `SELECT` rights |
+| Approved tables only | It has rights on 5 tables, and `EXPLAIN` lists the tables before the query runs |
+| One statement | Must start with `SELECT` or `WITH`, and `;` is not allowed |
+| Row limit | At most 200 rows |
+| Timeout | 10 seconds |
+| Missing data | The LLM must say so, and the app shows "I can't answer that" |
+
+`config/metrics.md` is the only place where business words are defined, for example what
+"flag rate" means and what is not in the data.
+
+**Testing accuracy.** `evaluation/questions.py` has 25 questions: 20 with a correct SQL
+answer and 5 that the data cannot answer. Each is asked twice, with and without the
+definitions. We compare the **results**, not the SQL text, because two different
+queries can both be right.
+
+### Interview questions
+
+**How do you stop the LLM from damaging the database?**
+"I do not trust the LLM. The database user can only read five tables, so even a bad query
+cannot change anything. My checks in Python are a second layer on top of that."
+
+**Why not let the LLM answer directly?**
+"It can invent numbers. Here every number comes from a query, and the user can read it."
+
+**Why did you test with and without definitions?**
+"To measure whether they help. A word like flag rate can be calculated in several ways.
+Without a definition the LLM has to guess."
+
+**Is this RAG or an agent?**
+"No. It is one LLM call that returns SQL. The definitions file is small enough to send
+every time, so I do not need a search step."
+
+## Phase 6: AI audit note
+
+SQL has already flagged the item. The LLM gets a list of facts and writes a short text.
+Then `check_note` reads every date, number and id in that text and compares it with the
+database. If one does not match, the LLM gets one more try. If it fails again, the app
+shows the problem and not the note.
+
+### Interview questions
+
+**What if the LLM invents a date?**
+"The note is not shown. I tested it with wrong dates, wrong numbers, wrong ids and
+numbers written as words."
+
+**What can your check not catch?**
+"It checks that a number exists in the facts, not that the sentence uses it correctly.
+Swapping two real dates would pass. That is why the facts are shown next to the note."
+
+**Who decides what is a violation?**
+"Only the SQL rules. The LLM is not called at all for an item that was not flagged."

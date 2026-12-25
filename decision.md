@@ -139,3 +139,57 @@ Each entry: the options, what we chose, why, and the downside.
 - **Chose:** the order date.
 - **Why:** Power BI uses one active link between two tables, and the order date exists for every item.
 - **Downside:** charts by payment date would need an extra link.
+
+## Phase 4
+
+### 23. Claude wrote the audit SQL
+- **Options:** I write the three rules myself, as first planned; Claude writes them.
+- **Chose:** Claude wrote them, at my request, and I study them.
+- **Why:** to finish the project first.
+- **Downside:** I must practise until I can write and explain each rule without help.
+
+### 24. One findings table instead of three flag columns
+- **Options:** three true/false columns in the fact table; one table with a row per finding.
+- **Chose:** `audit_findings`.
+- **Why:** a new rule needs only a new SQL file. Charts by rule are simple.
+- **Downside:** items must be counted with `DISTINCT`, because one item can have two findings.
+
+### 25. Power BI project files (PBIP) instead of one `.pbix`
+- **Options:** `.pbix`; PBIP text files.
+- **Chose:** PBIP.
+- **Why:** git can show what changed, and no data is saved in the repository.
+- **Downside:** it needs a recent Power BI Desktop, and each person must refresh the data once.
+
+## Phase 5
+
+### 26. Claude Opus 5.6 as the one LLM
+- **Options:** a cheaper, smaller model; a strong model; a local model.
+- **Chose:** `claude-opus-5-6`, with the reply forced into fixed fields. If it declines a question, the API lets another Claude model answer.
+- **Why:** correct SQL matters more than price here, and there are few questions.
+- **Downside:** it costs money per question, needs internet, and requires 30-day data retention at Anthropic.
+
+### 27. Send column names and definitions, never rows
+- **Options:** send sample rows; send only the structure.
+- **Chose:** only the structure and definitions.
+- **Why:** a real company would not want its data sent out. (The Phase 6 note does send the facts of one flagged item.)
+- **Downside:** the LLM cannot see typical values unless they are in the definitions.
+
+### 28. Safety in the database first, in Python second
+- **Options:** only check the SQL text; only use database rights; both.
+- **Chose:** both.
+- **Why:** text checks can be tricked. Database rights cannot be passed by clever SQL.
+- **Downside:** one more user and password to manage.
+
+### 29. Compare results, not SQL text
+- **Options:** compare SQL; compare results.
+- **Chose:** results. Row order, column order and extra columns are ignored, and numbers are compared to 1 decimal.
+- **Why:** many different queries give the same correct answer.
+- **Downside:** a wrong query could give the right number by luck.
+
+## Phase 6
+
+### 30. Block a note that fails the check
+- **Options:** show it with a warning; correct it automatically; block it.
+- **Chose:** one retry, then block it.
+- **Why:** an auditor may copy the text and miss a warning.
+- **Downside:** sometimes a harmless note is blocked, for example for writing "two".

@@ -23,3 +23,8 @@ No real problem came up in this phase, so there is nothing to record.
 ## Phase 3
 
 No real problem came up in this phase, so there is nothing to record.
+
+## Phases 4 to 6
+
+No real problem in the data or code is recorded yet. Still untested on 2026-12-26: opening
+the dashboard in Power BI Desktop, and calls to the real LLM. Add problems here if they appear.
