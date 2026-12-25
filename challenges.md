@@ -19,3 +19,7 @@ Real problems only. Each entry: problem, cause, fix, what I learned.
 ## Phase 2
 
 No real problem came up in this phase, so there is nothing to record.
+
+## Phase 3
+
+No real problem came up in this phase, so there is nothing to record.

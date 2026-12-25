@@ -23,7 +23,7 @@ py -3.14 -m venv .venv
 .\.venv\Scripts\python.exe scripts\setup_db.py       # once: creates database and .env
 .\.venv\Scripts\python.exe run.py --sample 1000      # quick test, no load
 .\.venv\Scripts\python.exe run.py                    # full pipeline
-.\.venv\Scripts\python.exe run.py --from-phase 2     # skip Phase 1, reuse raw_events
+.\.venv\Scripts\python.exe run.py --from-phase 3     # start at a later phase, reuse earlier results
 .\.venv\Scripts\python.exe -m pytest                 # tests
 ```
 
@@ -40,6 +40,8 @@ py -3.14 -m venv .venv
 
 ## Tables
 - `raw_events`: source as text. `clean_events`: correct types. `rejected_events`: bad items with a reason.
+- `fact_po_item`: one row per order item, with `status`. `dim_vendor`, `dim_user`, `dim_date`.
+- "open" means not paid in this data, never "unpaid debt" or "late".
 
 ## Data rules
 - 251,734 order items (`<trace>`), 1,595,923 events (`<event>`).

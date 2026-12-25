@@ -101,3 +101,41 @@ Each entry: the options, what we chose, why, and the downside.
 - **Chose:** leave `NULL`.
 - **Why:** it is the honest value. The items are still valid for the audit rules.
 - **Downside:** reports must handle `NULL`, or those items can disappear from a chart.
+
+## Phase 3
+
+### 17. Star schema with one row per order item
+- **Options:** query the events directly; one wide table; a star schema.
+- **Chose:** a star schema with `fact_po_item` in the middle.
+- **Why:** the audit rules are about order items, not events. One row per item makes each rule a simple `WHERE`.
+- **Downside:** details of repeated events are lost here. They are still in `clean_events`.
+
+### 18. Status with one `CASE`
+- **Options:** several `UPDATE` statements; one `CASE`.
+- **Chose:** one `CASE`, in the order out_of_scope, open, simple, complex.
+- **Why:** it stops at the first match, so each item gets exactly one status.
+- **Downside:** an item that fits two statuses shows only the first.
+
+### 19. Keep deleted orders in `open`
+- **Options:** add a `deleted` status; follow the four statuses as planned.
+- **Chose:** the four planned statuses.
+- **Why:** they stay simple, and the audit rules only use `simple` items anyway.
+- **Downside:** 8,132 of the 52,814 open items have a delete event, so "open" must be explained in any report.
+
+### 20. Join vendors by id, never by name
+- **Options:** use the vendor name as key; use the vendor id.
+- **Chose:** the vendor id.
+- **Why:** there are 1,961 ids but only 1,886 names. 49 names belong to more than one id.
+- **Downside:** a chart by vendor name can mix two vendors, so charts must also use the id.
+
+### 21. Foreign keys and `CHECK` rules in the database
+- **Options:** check only in Python; let the database enforce rules.
+- **Chose:** both.
+- **Why:** a new item category or unknown user type stops the build and cannot get a wrong status silently.
+- **Downside:** loading is a little slower.
+
+### 22. Only the order date is linked to `dim_date`
+- **Options:** link every date; link one main date.
+- **Chose:** the order date.
+- **Why:** Power BI uses one active link between two tables, and the order date exists for every item.
+- **Downside:** charts by payment date would need an extra link.

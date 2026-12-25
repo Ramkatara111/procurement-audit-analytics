@@ -1,7 +1,7 @@
 """Run the whole pipeline with one command.
 
     .venv\\Scripts\\python.exe run.py                  full run
-    .venv\\Scripts\\python.exe run.py --from-phase 2   skip phase 1, use the loaded raw_events
+    .venv\\Scripts\\python.exe run.py --from-phase 3   start at phase 3, reuse earlier results
     .venv\\Scripts\\python.exe run.py --sample 1000    convert only 1,000 order items, no load
 """
 import argparse
@@ -11,6 +11,7 @@ from src import config
 from src.clean import clean
 from src.convert_xes import check_md5, convert
 from src.load_raw import load
+from src.model import build_model
 
 START = time.time()
 
@@ -37,7 +38,13 @@ def phase_2(conn) -> None:
     log("Phase 2 done")
 
 
-PHASES = {1: phase_1, 2: phase_2}
+def phase_3(conn) -> None:
+    log("Phase 3: building the model")
+    build_model(conn)
+    log("Phase 3 done")
+
+
+PHASES = {1: phase_1, 2: phase_2, 3: phase_3}
 
 
 def main() -> None:

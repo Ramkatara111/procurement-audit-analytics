@@ -6,7 +6,7 @@ Status: `todo`, `in progress`, `done`. Work stops after each phase until I say "
 |---|---|
 | 1. Convert and load | done |
 | 2. Clean | done |
-| 3. Model | todo |
+| 3. Model | done |
 | 4. Audit rules and dashboard | todo |
 | 5. Ask in English | todo |
 | 6. AI audit note | todo |
@@ -29,14 +29,14 @@ Status: `todo`, `in progress`, `done`. Work stops after each phase until I say "
 - [x] Tests, docs, commit
 
 ## Phase 3: Model
-- [ ] `fact_po_item` (one row per order item), `dim_vendor`, `dim_user`, `dim_date`
-- [ ] Give each item the first status that fits:
+- [x] `fact_po_item` (one row per order item), `dim_vendor`, `dim_user`, `dim_date`
+- [x] Give each item the first status that fits:
   1. `out_of_scope`: 2-way match or consignment
   2. `open`: no "Clear Invoice" event
   3. `simple`: exactly one each of "Create Purchase Order Item", "Record Goods Receipt", "Record Invoice Receipt", "Clear Invoice", and no cancel events
   4. `complex`: everything else
-- [ ] Status counts + rejected = all order items
-- [ ] Tests, docs, commit
+- [x] Status counts + rejected = all order items
+- [x] Tests, docs, commit
 
 ## Phase 4: Audit rules and dashboard (simple orders only)
 I write this SQL. Claude gives the task and hints, then reviews.

@@ -5,25 +5,6 @@ from decimal import Decimal
 import pytest
 
 from src.clean import clean
-from src.config import CSV_COLUMNS, SQL_DIR, db_column
-
-
-@pytest.fixture
-def raw(test_conn):
-    """Returns a function that adds one order item with the given event times."""
-    test_conn.execute((SQL_DIR / "01_raw_events.sql").read_text(encoding="utf-8"))
-
-    def add(item_id, *times, **changes):
-        for index, time in enumerate(times, start=1):
-            row = {db_column(c): "x" for c in CSV_COLUMNS} | {
-                "case_concept_name": item_id, "case_item": "00001",
-                "case_gr_based_inv_verif": "false", "case_goods_receipt": "true",
-                "event_index": index, "event_time_timestamp": time,
-                "event_cumulative_net_worth_eur": "298.0"} | changes
-            test_conn.execute(
-                f"INSERT INTO raw_events ({', '.join(row)}) "
-                f"VALUES ({', '.join(['%s'] * len(row))})", list(row.values()))
-    return add
 
 
 def items(conn, table, column):
