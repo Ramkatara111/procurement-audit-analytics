@@ -63,3 +63,41 @@ Each entry: the options, what we chose, why, and the downside.
 - **Chose:** keep UTC, with no shifting.
 - **Why:** it is what the source says, and the data supports it: "Vendor creates invoice" is at 22:59 in winter and 21:59 in summer, which is always 23:59 in Central Europe.
 - **Downside:** 64,077 events (4%) fall on a different calendar date in Central Europe, including 2,401 goods receipts and 0 "Clear Invoice" events. Phase 4 rules that compare dates must mention this.
+
+## Phase 2
+
+### 11. Reject the whole order item, not only the bad event
+- **Options:** remove only the bad events; reject the whole item; correct the dates.
+- **Chose:** reject the whole order item.
+- **Why:** an item with a missing event gives wrong answers later. Without its goods receipt, for example, it would look like it was paid before delivery. We cannot know the true date, so we do not correct it.
+- **Downside:** some good events are rejected together with the bad one. They stay in `rejected_events`.
+
+### 12. Keep rejected rows in a table, with a reason
+- **Options:** delete them; keep a flag column in one table; use a separate table.
+- **Chose:** a separate `rejected_events` table with the original text and a reason.
+- **Why:** an auditor can ask what was removed and why. Later queries also cannot include bad rows by accident.
+- **Downside:** two tables must always add up to the raw table, so we check that on every run.
+
+### 13. Store time as `TIMESTAMP` in UTC
+- **Options:** `TIMESTAMPTZ`; `TIMESTAMP` with UTC in the column name.
+- **Chose:** `TIMESTAMP`, named `event_time_utc`.
+- **Why:** `TIMESTAMPTZ` is shown in each user's own time zone, so the same row could show another date on another PC. This type always shows the value in the file.
+- **Downside:** the database does not know that it is UTC. Only the column name says so.
+
+### 14. Money as `NUMERIC`, ids as text
+- **Options for money:** `FLOAT` or `NUMERIC`. **For ids:** numbers or text.
+- **Chose:** `NUMERIC` for money, text for ids.
+- **Why:** `FLOAT` can add tiny rounding errors. An id like `00001` would lose its zeros as a number, and nobody does maths on ids.
+- **Downside:** `NUMERIC` is slower than `FLOAT`. That does not matter at this size.
+
+### 15. Drop `org:resource`, keep `User`
+- **Options:** keep both; keep one.
+- **Chose:** keep one, as `user_id`.
+- **Why:** they are identical on every row. Every run checks this, and stops if it is no longer true.
+- **Downside:** none for this file. `raw_events` still has both.
+
+### 16. Leave empty spend details empty
+- **Options:** fill with "Unknown"; reject the items; leave `NULL`.
+- **Chose:** leave `NULL`.
+- **Why:** it is the honest value. The items are still valid for the audit rules.
+- **Downside:** reports must handle `NULL`, or those items can disappear from a chart.

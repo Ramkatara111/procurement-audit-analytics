@@ -1,44 +1,65 @@
 """Run the whole pipeline with one command.
 
-    .venv\\Scripts\\python.exe run.py                 full run
-    .venv\\Scripts\\python.exe run.py --sample 1000   convert only 1,000 order items, no load
+    .venv\\Scripts\\python.exe run.py                  full run
+    .venv\\Scripts\\python.exe run.py --from-phase 2   skip phase 1, use the loaded raw_events
+    .venv\\Scripts\\python.exe run.py --sample 1000    convert only 1,000 order items, no load
 """
 import argparse
 import time
 
 from src import config
+from src.clean import clean
 from src.convert_xes import check_md5, convert
 from src.load_raw import load
+
+START = time.time()
+
+
+def log(message: str) -> None:
+    print(f"[{time.time() - START:6.1f}s] {message}", flush=True)
+
+
+def phase_1(conn) -> None:
+    log("Phase 1: checking MD5")
+    check_md5(config.XES_PATH, config.EXPECTED_MD5)
+    log("PASS  MD5 matches")
+    log("Converting XES to CSV")
+    items, events = convert(config.XES_PATH, config.CSV_PATH)
+    log(f"Wrote {items:,} order items, {events:,} events -> {config.CSV_PATH.name}")
+    log("Loading raw_events")
+    load(conn, config.CSV_PATH, config.EXPECTED_ITEMS, config.EXPECTED_EVENTS)
+    log("Phase 1 done")
+
+
+def phase_2(conn) -> None:
+    log("Phase 2: cleaning")
+    clean(conn)
+    log("Phase 2 done")
+
+
+PHASES = {1: phase_1, 2: phase_2}
 
 
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--sample", type=int, metavar="N",
                         help="convert only the first N order items and stop")
+    parser.add_argument("--from-phase", type=int, choices=PHASES, default=1,
+                        help="start at this phase, using the results of earlier ones")
     args = parser.parse_args()
-    start = time.time()
-
-    def log(message: str) -> None:
-        print(f"[{time.time() - start:6.1f}s] {message}", flush=True)
-
-    log("Phase 1: checking MD5")
-    check_md5(config.XES_PATH, config.EXPECTED_MD5)
-    log("PASS  MD5 matches")
 
     if args.sample:
+        check_md5(config.XES_PATH, config.EXPECTED_MD5)
         items, events = convert(config.XES_PATH, config.SAMPLE_CSV_PATH, args.sample)
         log(f"Sample: {items:,} order items, {events:,} events -> {config.SAMPLE_CSV_PATH.name}")
         return
 
-    # Connect before the long conversion, so a wrong password fails early.
+    # Connect first, so a wrong password fails before the long conversion.
     with config.connect() as conn:
-        log("Converting XES to CSV")
-        items, events = convert(config.XES_PATH, config.CSV_PATH)
-        log(f"Wrote {items:,} order items, {events:,} events -> {config.CSV_PATH.name}")
-
-        log("Loading raw_events")
-        load(conn, config.CSV_PATH, config.EXPECTED_ITEMS, config.EXPECTED_EVENTS)
-    log("Phase 1 done")
+        for number, phase in PHASES.items():
+            if number >= args.from_phase:
+                phase(conn)
+                conn.commit()
 
 
 if __name__ == "__main__":

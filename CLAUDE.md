@@ -23,6 +23,7 @@ py -3.14 -m venv .venv
 .\.venv\Scripts\python.exe scripts\setup_db.py       # once: creates database and .env
 .\.venv\Scripts\python.exe run.py --sample 1000      # quick test, no load
 .\.venv\Scripts\python.exe run.py                    # full pipeline
+.\.venv\Scripts\python.exe run.py --from-phase 2     # skip Phase 1, reuse raw_events
 .\.venv\Scripts\python.exe -m pytest                 # tests
 ```
 
@@ -36,6 +37,9 @@ py -3.14 -m venv .venv
 - Never invent results. Show real output.
 - Never commit `.env`, passwords, API keys or `data/`.
 - The folder path contains spaces: quote all paths.
+
+## Tables
+- `raw_events`: source as text. `clean_events`: correct types. `rejected_events`: bad items with a reason.
 
 ## Data rules
 - 251,734 order items (`<trace>`), 1,595,923 events (`<event>`).

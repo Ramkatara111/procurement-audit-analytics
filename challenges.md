@@ -15,3 +15,7 @@ Real problems only. Each entry: problem, cause, fix, what I learned.
 - **Cause:** the script used Python's `getpass`, which hides every key and shows no dots.
 - **Fix:** the script now opens a small window that shows `*` for each key. The setup then worked.
 - **Learned:** secure is not enough. A tool must also show the user that it is working.
+
+## Phase 2
+
+No real problem came up in this phase, so there is nothing to record.

@@ -5,7 +5,7 @@ Status: `todo`, `in progress`, `done`. Work stops after each phase until I say "
 | Phase | Status |
 |---|---|
 | 1. Convert and load | done |
-| 2. Clean | todo |
+| 2. Clean | done |
 | 3. Model | todo |
 | 4. Audit rules and dashboard | todo |
 | 5. Ask in English | todo |
@@ -23,10 +23,10 @@ Status: `todo`, `in progress`, `done`. Work stops after each phase until I say "
 - [x] Tests pass, docs updated, commit
 
 ## Phase 2: Clean
-- [ ] Fix types (dates, numbers, true/false)
-- [ ] Move order items with any event before 2018 or in 2020 to a rejected table, with a reason
-- [ ] Clean + rejected = all order items
-- [ ] Tests, docs, commit
+- [x] Fix types (dates, numbers, true/false)
+- [x] Move order items with any event before 2018 or in 2020 to a rejected table, with a reason
+- [x] Clean + rejected = all order items
+- [x] Tests, docs, commit
 
 ## Phase 3: Model
 - [ ] `fact_po_item` (one row per order item), `dim_vendor`, `dim_user`, `dim_date`

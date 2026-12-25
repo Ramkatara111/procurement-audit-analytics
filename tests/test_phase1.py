@@ -1,4 +1,4 @@
-"""Phase 1 tests. The database tests use a temporary schema, never the real table."""
+"""Phase 1 tests. The database tests use the temporary schema from conftest.py."""
 import csv
 import re
 
@@ -95,19 +95,6 @@ def test_first_1000_real_items_match_an_independent_count(tmp_path):
 
 
 # ---------- loading ----------
-
-@pytest.fixture
-def test_conn():
-    if not (config.ROOT / ".env").exists():
-        pytest.skip("no .env: run scripts/setup_db.py")
-    with config.connect() as conn:
-        conn.autocommit = True
-        conn.execute("DROP SCHEMA IF EXISTS test_phase1 CASCADE")
-        conn.execute("CREATE SCHEMA test_phase1")
-        conn.execute("SET search_path TO test_phase1")
-        yield conn
-        conn.execute("DROP SCHEMA test_phase1 CASCADE")
-
 
 def count(conn):
     return conn.execute("SELECT count(*) FROM raw_events").fetchone()[0]

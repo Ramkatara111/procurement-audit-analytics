@@ -98,3 +98,106 @@ separate statements. I send it in 4 megabyte chunks, so memory stays low."
 **What is a limitation of this phase?**
 "It is a full reload. That is fine for one fixed file, but for daily data I would
 load only new or changed rows."
+
+### Practice questions I was asked after Phase 1
+
+**1. The file is 728 MB, but the converter used only about 42 MB of memory. How?**
+"We used Python's iterparse instead of loading the whole XML file. It reads one
+order item at a time, writes its events to the CSV, then clears it from memory.
+So only a small part of the file is in memory at any moment."
+
+*Explanation:* it is like reading a book one page at a time instead of
+memorising the whole book. The memory needed depends on the biggest order item,
+not on the size of the file.
+
+**2. If the load fails halfway through, what is in `raw_events` afterwards?**
+"Exactly the data that was there before the load started. I send the data in
+chunks to save memory, but it is all one transaction with one commit at the end.
+If anything fails, PostgreSQL rolls everything back."
+
+*Explanation:* a **chunk** is how we send data. A **commit** is when it becomes
+permanent. They are different things, and we commit only once.
+
+*Common mistake (I made it first):* saying that the chunks already sent stay in
+the table. That is only true if the loader commits after every chunk. Ours does not.
+
+**3. Why did we store dates as text in the raw table?**
+"To keep the original values without guessing their format. We check and convert
+them in the cleaning phase, so a bad date is found and not silently lost. It also
+avoids time zone shifts."
+
+*Explanation:* PostgreSQL shows `timestamptz` values in the session's time zone.
+In India, 22:59 UTC on 2 January appears as 04:29 on 3 January. That is another
+date, and it could break a rule that compares dates.
+
+**4. The load has sent 90 of about 107 chunks and the laptop loses power. What is in `raw_events` after the restart?**
+"All the rows from the last successful load, and none of the 90 new chunks. The
+commit never happened, so PostgreSQL ignores that unfinished work when it restarts."
+
+*Explanation:* it is like a bank transfer. If the power fails between taking money
+from one account and adding it to the other, the bank must save both steps or neither.
+
+**5. Follow-up: when would you commit after every chunk?**
+"For a very large load that takes hours, so I can continue from the last chunk.
+The cost is that a failure leaves a half-filled table, and I must track my
+progress. Our load takes about 48 seconds, so starting again is simpler and safer."
+
+## Phase 2: Clean
+
+```
+raw_events -> find bad order items -> rejected_events (original text + reason)
+                                   -> clean_events    (correct types)
+```
+
+`sql/02_clean.sql` does the work and `src/clean.py` runs it and checks the result.
+`raw_events` is only read, never changed.
+
+| Table | Order items | Events |
+|---|---|---|
+| `raw_events` | 251,734 | 1,595,923 |
+| `clean_events` | 251,468 | 1,587,831 |
+| `rejected_events` | 266 | 8,092 |
+
+Reasons: 264 items have an event before 2018, and 2 have an event in 2020.
+
+**Type changes**
+
+| Column | From | To |
+|---|---|---|
+| `event_time_utc` | text | `TIMESTAMP`, still UTC |
+| `net_worth_eur` | text | `NUMERIC` |
+| `gr_based_invoice`, `goods_receipt_expected` | text | `BOOLEAN` |
+| ids such as `item_number` | text | text, so `00001` keeps its zeros |
+
+**The checks on every run.** Clean + rejected = raw, for items and for events. No
+clean event is outside 2018-2019. Every clean time and amount is compared with
+its original text. If one check fails, everything is undone.
+
+**What the bad dates look like.** There are 320 bad events, and one is as old as
+1948. Of these, 311 of the 318 old ones and both 2020 ones are vendor documents
+("Vendor creates invoice" or "Vendor creates debit memo"). The other 7 are "Create
+Purchase Requisition Item" events. The data does not say why the dates are wrong.
+
+**A limit to know.** The rule rejects 2020 but not late 2019. Seven events between
+February and December 2019 pass, although the rest of the data ends in January
+2019. They are also vendor documents, which the Phase 4 rules do not use.
+
+### Interview questions
+
+**How did you handle bad data?**
+"I rejected 266 order items out of 251,734, about 0.1 percent, because they had an
+event before 2018 or in 2020. I moved them to a separate table with the reason, so
+nothing is deleted silently."
+
+**Why reject the whole item for one bad event?**
+"If I remove one event, the order's story has a gap. For example, an order without
+its goods receipt event looks like it was paid before delivery. That would be a
+false finding."
+
+**How do you prove the cleaning is correct?**
+"Clean plus rejected must equal raw. I also turn every clean time back into text and
+compare it with the original, and I compare every amount. Differences must be zero."
+
+**Why not use TIMESTAMPTZ?**
+"It shows the time in each user's own time zone. My rules compare dates, so the same
+query could give another answer on another PC. I store UTC and say so in the name."
