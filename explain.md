@@ -380,6 +380,11 @@ answer and 5 that the data cannot answer. Each is asked twice, with and without 
 definitions. We compare the **results**, not the SQL text, because two different
 queries can both be right.
 
+**Result (one run, Gemini Flash-Lite, 2026-12-26):** 25 of 25 with the definitions, 18 of 25
+without. Details are in `evaluation/results.json`. Without definitions the LLM did not know what
+"simple" means, counted purchase orders instead of order items, divided the flag rate by all
+items (3.95% and not 5.92%), and gave an item number as the "most ordered product".
+
 ### Interview questions
 
 **How do you stop the LLM from damaging the database?**
@@ -391,7 +396,16 @@ cannot change anything. My checks in Python are a second layer on top of that."
 
 **Why did you test with and without definitions?**
 "To measure whether they help. A word like flag rate can be calculated in several ways.
-Without a definition the LLM has to guess."
+Without a definition the LLM has to guess. The result was 25 of 25 with them and 18 of 25 without."
+
+**Is your system 100% accurate?**
+"No. It got 25 of 25 on my own small test, in one run. The definitions and the questions
+were written for the same project, so new questions from other people could still fail.
+That is why the app always shows the SQL."
+
+**Why Gemini and not another LLM?**
+"It has a free tier, and a small model was enough. All LLM code is in one file, so I can
+change the provider without touching the rest. For real client data I would not use a free tier."
 
 **Is this RAG or an agent?**
 "No. It is one LLM call that returns SQL. The definitions file is small enough to send

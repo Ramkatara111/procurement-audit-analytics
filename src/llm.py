@@ -1,14 +1,16 @@
-"""The only file that talks to the LLM (Claude)."""
+"""The only file that talks to the LLM (Google Gemini)."""
 import os
 from typing import TypeVar
 
-import anthropic
+import httpx2
 from dotenv import load_dotenv
-from pydantic import BaseModel, ValidationError
+from google import genai
+from google.genai import errors, types
+from pydantic import BaseModel
 
 from src.config import ROOT
 
-MODEL = "claude-opus-5-6"
+MODEL = "gemini-3.5-flash-lite"
 T = TypeVar("T", bound=BaseModel)
 
 
@@ -19,33 +21,35 @@ class LLMError(Exception):
 def ask_llm(system: str, user: str, answer_type: type[T]) -> T:
     """Send one question and get back an object with fixed fields."""
     load_dotenv(ROOT / ".env")
-    if os.getenv("ANTHROPIC_API_KEY") == "":
-        del os.environ["ANTHROPIC_API_KEY"]  # empty in .env means "not set"
+    key = os.getenv("GEMINI_API_KEY", "").strip()
+    if not key:
+        raise LLMError("No Gemini API key found. Add GEMINI_API_KEY to .env.")
+    # Busy or over the per-minute limit: wait and try again, 4 tries in total.
+    options = types.HttpOptions(timeout=60_000, retry_options=types.HttpRetryOptions(
+        attempts=4, initial_delay=5))
     try:
-        response = anthropic.Anthropic(timeout=120).beta.messages.parse(
-            model=MODEL,
-            max_tokens=16000,
-            system=system,
-            messages=[{"role": "user", "content": user}],
-            output_format=answer_type,
-            output_config={"effort": "medium"},
-            # If the model declines a harmless request, another model answers it.
-            betas=["server-side-fallback-2026-07-01"],
-            fallbacks="default",
-        )
-    except anthropic.AuthenticationError:
-        raise LLMError("The Claude API key is not valid. Check ANTHROPIC_API_KEY in .env.")
-    except anthropic.RateLimitError:
-        raise LLMError("Too many requests. Wait a minute and try again.")
-    except anthropic.APIStatusError as error:
-        raise LLMError(f"Claude API error: {error.message}")
-    except anthropic.APIConnectionError:
-        raise LLMError("No connection to the Claude API. Check the internet connection.")
-    except ValidationError:
-        raise LLMError("The LLM gave an incomplete answer. Try again.")
-    except (anthropic.AnthropicError, TypeError):
-        # The SDK found no login at all.
-        raise LLMError("No Claude API key found. Add ANTHROPIC_API_KEY to .env.")
-    if response.stop_reason != "end_turn" or response.parsed_output is None:
-        raise LLMError(f"The LLM gave no usable answer ({response.stop_reason}).")
-    return response.parsed_output
+        with genai.Client(api_key=key, vertexai=False, http_options=options) as client:
+            response = client.models.generate_content(
+                model=MODEL,
+                contents=user,
+                config=types.GenerateContentConfig(
+                    system_instruction=system,
+                    response_mime_type="application/json",
+                    response_schema=answer_type,
+                    thinking_config=types.ThinkingConfig(thinking_level="medium"),
+                    max_output_tokens=16000,
+                ),
+            )
+    except errors.APIError as error:
+        message = error.message or "unknown problem"
+        if error.code in (401, 403) or "api key" in message.lower():
+            raise LLMError("The Gemini API key is not valid. Check GEMINI_API_KEY in .env.")
+        if error.code == 429:
+            raise LLMError("The free limit is reached. Wait a minute, or try again tomorrow.")
+        raise LLMError(f"Gemini API error {error.code}: {message}")
+    except httpx2.HTTPError:
+        raise LLMError("No connection to the Gemini API. Check the internet connection.")
+    reason = response.candidates[0].finish_reason if response.candidates else None
+    if reason != types.FinishReason.STOP or not isinstance(response.parsed, answer_type):
+        raise LLMError(f"The LLM gave no usable answer ({reason.value if reason else 'blocked'}).")
+    return response.parsed

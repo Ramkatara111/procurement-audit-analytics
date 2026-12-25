@@ -162,11 +162,11 @@ Each entry: the options, what we chose, why, and the downside.
 
 ## Phase 5
 
-### 26. Claude Opus 5.6 as the one LLM
-- **Options:** a cheaper, smaller model; a strong model; a local model.
-- **Chose:** `claude-opus-5-6`, with the reply forced into fixed fields. If it declines a question, the API lets another Claude model answer.
-- **Why:** correct SQL matters more than price here, and there are few questions.
-- **Downside:** it costs money per question, needs internet, and requires 30-day data retention at Anthropic.
+### 26. Google Gemini Flash-Lite as the one LLM
+- **Options:** Claude Opus 5.6 (first choice, paid); Gemini Flash-Lite (free); Groq (free); a local model.
+- **Chose:** `gemini-3.5-flash-lite`, with the reply forced into fixed fields. The code was first written for Claude and never run with it.
+- **Why:** I wanted a free key, and the free limit is enough for the 50-question test. Only `src/llm.py` had to change, because all LLM code is in that file.
+- **Downside:** a smaller model, a limit per minute and per day, and Google may use free-tier data. That is fine for public, anonymised data, but not for a real client.
 
 ### 27. Send column names and definitions, never rows
 - **Options:** send sample rows; send only the structure.

@@ -2,9 +2,10 @@
 
     .venv\\Scripts\\python.exe -m evaluation.run_evaluation
 
-This makes 50 calls to the LLM and costs money (estimate: 1 to 2 US dollars).
+This makes 50 calls to the LLM. They start slowly, because the free Gemini limit is per minute.
 """
 import json
+import time
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
 from pathlib import Path
@@ -14,6 +15,7 @@ from evaluation.questions import QUESTIONS
 from src.ask import ask, run_query
 from src.llm import MODEL, LLMError
 
+SECONDS_BETWEEN_CALLS = 4.5  # about 13 calls per minute
 RESULTS_PATH = Path(__file__).parent / "results.json"
 
 
@@ -37,7 +39,11 @@ def main() -> None:
         first = grade((0, True))
         jobs = [(n, d) for d in (True, False) for n in range(len(QUESTIONS))][1:]
         with ThreadPoolExecutor(max_workers=5) as pool:
-            results = [first, *pool.map(grade, jobs)]
+            waiting = []
+            for job in jobs:
+                time.sleep(SECONDS_BETWEEN_CALLS)
+                waiting.append(pool.submit(grade, job))
+            results = [first, *(w.result() for w in waiting)]
     except LLMError as error:
         raise SystemExit(f"Stopped, no accuracy measured: {error}")
 

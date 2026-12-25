@@ -14,6 +14,11 @@ XES file -> CSV -> PostgreSQL (raw -> clean -> star schema -> audit findings) ->
 | Price changed after ordering | 7,639 |
 | Same person ordered and received | 2,372 |
 
+| Questions in English (25 with known answers, one run) | Correct |
+|---|---|
+| With my metric definitions | 25 (100%) |
+| Without them | 18 (72%) |
+
 A flag means "check this item", not "something is wrong". Money values are anonymised.
 
 ## Run it (Windows, PostgreSQL 18, Python 3.14)
@@ -25,7 +30,7 @@ py -3.14 -m venv .venv
 .\.venv\Scripts\python.exe scripts\setup_reader.py   # once, creates the read-only user
 .\.venv\Scripts\python.exe run.py                    # phases 1 to 4
 .\.venv\Scripts\python.exe -m pytest                 # tests
-.\.venv\Scripts\python.exe -m streamlit run app.py   # app, needs ANTHROPIC_API_KEY in .env
+.\.venv\Scripts\python.exe -m streamlit run app.py   # app, needs GEMINI_API_KEY in .env
 ```
 Dashboard: open `dashboard/ProcurementAudit.pbip` in Power BI Desktop.
 

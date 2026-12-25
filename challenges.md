@@ -31,5 +31,3 @@ No real problem came up in this phase, so there is nothing to record.
 - **Cause:** one setting had a value that does not exist: `powerBIDataSource_V3`. The right value is `powerBI_V3`. The report files had been checked against Microsoft's schemas, but the data model files could not be checked outside Power BI.
 - **Fix:** corrected the value. The dashboard then opened, loaded the data, and its numbers matched the database.
 - **Learned:** a file is only proven when the real program opens it. The error message gave the exact file and line, so read it first.
-
-Still untested on 2026-12-26: calls to the real LLM.

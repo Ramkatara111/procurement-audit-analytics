@@ -28,7 +28,7 @@ py -3.14 -m venv .venv
 .\.venv\Scripts\python.exe scripts\run_sql.py sql\rules\rule_1_paid_before_goods.sql   # try a query, read-only
 .\.venv\Scripts\python.exe scripts\setup_reader.py   # once: read-only user for app and Power BI
 .\.venv\Scripts\python.exe -m streamlit run app.py    # the app
-.\.venv\Scripts\python.exe -m evaluation.run_evaluation # 50 LLM calls, costs money: ask first
+.\.venv\Scripts\python.exe -m evaluation.run_evaluation # 50 Gemini calls, free limit, 4 minutes: ask first
 ```
 
 ## Rules

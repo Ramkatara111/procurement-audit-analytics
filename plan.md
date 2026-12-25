@@ -8,8 +8,8 @@ Status: `todo`, `in progress`, `done`. On 2026-12-26 I asked for phases 4 to 6 t
 | 2. Clean | done |
 | 3. Model | done |
 | 4. Audit rules and dashboard | done |
-| 5. Ask in English | built, accuracy not measured yet |
-| 6. AI audit note | built, not tried with the real LLM yet |
+| 5. Ask in English | done |
+| 6. AI audit note | done |
 
 ## Phase 1: Convert and load
 - [x] Check the MD5
@@ -53,9 +53,9 @@ Status: `todo`, `in progress`, `done`. On 2026-12-26 I asked for phases 4 to 6 t
 - [x] Read-only database user, SELECT only, approved tables, row limit, timeout
 - [x] "I can't answer that" when data is missing
 - [x] 25 questions with known answers
-- [ ] Measure the real accuracy with and without the definitions (needs an API key)
+- [x] Real accuracy (Gemini, one run, 2026-12-26): 25 of 25 with the definitions, 18 of 25 without
 
 ## Phase 6: AI audit note
 - [x] LLM explains orders already flagged by SQL, using only the given facts
 - [x] Check every date and number against the database
-- [ ] Try it with the real LLM (needs an API key)
+- [x] Tried with the real LLM on 9 flagged items, 3 per rule: all 9 notes passed the check
