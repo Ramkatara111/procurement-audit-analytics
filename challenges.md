@@ -1,0 +1,17 @@
+# Challenges
+
+Real problems only. Each entry: problem, cause, fix, what I learned.
+
+## Phase 1
+
+### 1. The 728 MB file is one single line
+- **Problem:** `head -n 100` returned one line, and a `grep` count on only 60 MB of the file ran past 2 minutes and had to be stopped.
+- **Cause:** the XES file has no line breaks at all. Tools like `head` and `grep` work line by line, so they treated everything as one huge line.
+- **Fix:** read by bytes, not lines. A small Python scan of the whole file (memory-mapped, with a regular expression) counted order items and events in 4.3 seconds.
+- **Learned:** look at how a file is physically built before choosing a tool. "First 100 lines" only makes sense if the file has lines.
+
+### 2. The password prompt looked broken
+- **Problem:** during database setup, typing the PostgreSQL password showed nothing, so it seemed that the keys did not work.
+- **Cause:** the script used Python's `getpass`, which hides every key and shows no dots.
+- **Fix:** the script now opens a small window that shows `*` for each key. The setup then worked.
+- **Learned:** secure is not enough. A tool must also show the user that it is working.

@@ -1,0 +1,10 @@
+# secrets
+.env
+*.key
+*.pem
+# data is large and stays local
+data/
+# python
+.venv/
+__pycache__/
+.pytest_cache/
