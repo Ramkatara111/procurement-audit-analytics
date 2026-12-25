@@ -1,0 +1,227 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/1.0.0/schema.json",
+  "name": "findings_07",
+  "position": {
+    "x": 24,
+    "y": 436,
+    "z": 7000,
+    "width": 1232,
+    "height": 268,
+    "tabOrder": 7000
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "drillFilterOtherVisuals": true,
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "audit_findings"
+                    }
+                  },
+                  "Property": "rule"
+                }
+              },
+              "queryRef": "audit_findings.rule",
+              "nativeQueryRef": "rule",
+              "displayName": "Rule"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_po_item"
+                    }
+                  },
+                  "Property": "po_item_id"
+                }
+              },
+              "queryRef": "fact_po_item.po_item_id",
+              "nativeQueryRef": "po_item_id",
+              "displayName": "Order item"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_po_item"
+                    }
+                  },
+                  "Property": "vendor_id"
+                }
+              },
+              "queryRef": "fact_po_item.vendor_id",
+              "nativeQueryRef": "vendor_id",
+              "displayName": "Vendor"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_po_item"
+                    }
+                  },
+                  "Property": "order_date"
+                }
+              },
+              "queryRef": "fact_po_item.order_date",
+              "nativeQueryRef": "order_date",
+              "displayName": "Ordered"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_po_item"
+                    }
+                  },
+                  "Property": "goods_receipt_date"
+                }
+              },
+              "queryRef": "fact_po_item.goods_receipt_date",
+              "nativeQueryRef": "goods_receipt_date",
+              "displayName": "Goods received"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_po_item"
+                    }
+                  },
+                  "Property": "payment_date"
+                }
+              },
+              "queryRef": "fact_po_item.payment_date",
+              "nativeQueryRef": "payment_date",
+              "displayName": "Paid"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_po_item"
+                    }
+                  },
+                  "Property": "last_price_change_date"
+                }
+              },
+              "queryRef": "fact_po_item.last_price_change_date",
+              "nativeQueryRef": "last_price_change_date",
+              "displayName": "Last price change"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_po_item"
+                    }
+                  },
+                  "Property": "created_by"
+                }
+              },
+              "queryRef": "fact_po_item.created_by",
+              "nativeQueryRef": "created_by",
+              "displayName": "Ordered by"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_po_item"
+                    }
+                  },
+                  "Property": "goods_received_by"
+                }
+              },
+              "queryRef": "fact_po_item.goods_received_by",
+              "nativeQueryRef": "goods_received_by",
+              "displayName": "Received by"
+            }
+          ]
+        }
+      }
+    },
+    "objects": {
+      "total": [
+        {
+          "properties": {
+            "totals": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "background": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "color": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#FFFFFF'"
+                    }
+                  }
+                }
+              }
+            },
+            "transparency": {
+              "expr": {
+                "Literal": {
+                  "Value": "0D"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Flagged items in detail'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,99 @@
+table fact_po_item
+
+	/// Every accepted order item
+	measure 'Order items' = COUNTROWS(fact_po_item)
+		formatString: #,0
+
+	/// The items that the audit rules check
+	measure 'Simple items' = CALCULATE([Order items], fact_po_item[status] = "simple")
+		formatString: #,0
+
+	/// Items that break at least one rule. An item with two findings counts once
+	measure 'Flagged items' = DISTINCTCOUNT(audit_findings[po_item_id])
+		formatString: #,0
+
+	/// Flagged items divided by simple items
+	measure 'Flag rate' = DIVIDE([Flagged items], [Simple items])
+		formatString: 0.00%
+
+	column po_item_id
+		dataType: string
+		isKey
+		summarizeBy: none
+		sourceColumn: po_item_id
+
+	column po_number
+		dataType: string
+		summarizeBy: none
+		sourceColumn: po_number
+
+	column vendor_id
+		dataType: string
+		summarizeBy: none
+		sourceColumn: vendor_id
+
+	column order_date
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		summarizeBy: none
+		sourceColumn: order_date
+
+	column company
+		dataType: string
+		summarizeBy: none
+		sourceColumn: company
+
+	column item_category
+		dataType: string
+		summarizeBy: none
+		sourceColumn: item_category
+
+	column spend_area
+		dataType: string
+		summarizeBy: none
+		sourceColumn: spend_area
+
+	column status
+		dataType: string
+		summarizeBy: none
+		sourceColumn: status
+
+	column created_by
+		dataType: string
+		summarizeBy: none
+		sourceColumn: created_by
+
+	column goods_received_by
+		dataType: string
+		summarizeBy: none
+		sourceColumn: goods_received_by
+
+	column goods_receipt_date
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		summarizeBy: none
+		sourceColumn: goods_receipt_date
+
+	column payment_date
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		summarizeBy: none
+		sourceColumn: payment_date
+
+	column last_price_change_date
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		summarizeBy: none
+		sourceColumn: last_price_change_date
+
+	partition fact_po_item = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database(Server, Database, [CreateNavigationProperties = false]),
+				    Data = Source{[Schema = "public", Item = "fact_po_item"]}[Data],
+				    Columns = Table.SelectColumns(Data, {"po_item_id", "po_number", "vendor_id", "order_date", "company", "item_category", "spend_area", "status", "created_by", "goods_received_by", "goods_receipt_at_utc", "clear_invoice_at_utc", "last_price_change_at_utc"}),
+				    Dates = Table.TransformColumnTypes(Columns, {{"order_date", type date}, {"goods_receipt_at_utc", type date}, {"clear_invoice_at_utc", type date}, {"last_price_change_at_utc", type date}}),
+				    Renamed = Table.RenameColumns(Dates, {{"goods_receipt_at_utc", "goods_receipt_date"}, {"clear_invoice_at_utc", "payment_date"}, {"last_price_change_at_utc", "last_price_change_date"}})
+				in
+				    Renamed

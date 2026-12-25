@@ -1,0 +1,51 @@
+table dim_date
+	dataCategory: Time
+
+	column date_day
+		dataType: dateTime
+		isKey
+		formatString: yyyy-mm-dd
+		summarizeBy: none
+		sourceColumn: date_day
+
+	column year
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: year
+
+	column quarter
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: quarter
+
+	column month
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: month
+
+	column month_start
+		dataType: dateTime
+		formatString: mmm yyyy
+		summarizeBy: none
+		sourceColumn: month_start
+
+	column weekday
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: weekday
+
+	column is_weekend
+		dataType: boolean
+		summarizeBy: none
+		sourceColumn: is_weekend
+
+	partition dim_date = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database(Server, Database, [CreateNavigationProperties = false]),
+				    Data = Source{[Schema = "public", Item = "dim_date"]}[Data],
+				    Columns = Table.SelectColumns(Data, {"date_day", "year", "quarter", "month", "month_start", "weekday", "is_weekend"}),
+				    Dates = Table.TransformColumnTypes(Columns, {{"date_day", type date}, {"month_start", type date}})
+				in
+				    Dates

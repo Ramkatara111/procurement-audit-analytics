@@ -1,0 +1,16 @@
+relationship rel_1
+	fromColumn: fact_po_item.vendor_id
+	toColumn: dim_vendor.vendor_id
+
+relationship rel_2
+	fromColumn: fact_po_item.order_date
+	toColumn: dim_date.date_day
+
+relationship rel_3
+	fromColumn: fact_po_item.created_by
+	toColumn: dim_user.user_id
+
+relationship rel_4
+	fromColumn: audit_findings.po_item_id
+	toColumn: fact_po_item.po_item_id
+

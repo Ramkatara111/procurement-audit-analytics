@@ -1,0 +1,22 @@
+table dim_user
+
+	column user_id
+		dataType: string
+		isKey
+		summarizeBy: none
+		sourceColumn: user_id
+
+	column user_type
+		dataType: string
+		summarizeBy: none
+		sourceColumn: user_type
+
+	partition dim_user = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database(Server, Database, [CreateNavigationProperties = false]),
+				    Data = Source{[Schema = "public", Item = "dim_user"]}[Data],
+				    Columns = Table.SelectColumns(Data, {"user_id", "user_type"})
+				in
+				    Columns

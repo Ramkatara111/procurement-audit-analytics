@@ -44,16 +44,22 @@ def db_column(csv_column: str) -> str:
     return re.sub(r"[^a-z0-9]+", "_", csv_column.lower()).strip("_")
 
 
-def connect() -> psycopg.Connection:
-    """Connect using the settings in .env."""
+# The app may read only these tables.
+APPROVED_TABLES = ["fact_po_item", "dim_vendor", "dim_user", "dim_date", "audit_findings"]
+
+
+def connect(reader: bool = False) -> psycopg.Connection:
+    """Connect using .env. reader=True uses the read-only user."""
     load_dotenv(ROOT / ".env")
-    if not os.getenv("DB_PASSWORD"):
-        raise SystemExit("No .env found. Run scripts/setup_db.py first.")
+    prefix = "READER" if reader else "DB"
+    if not os.getenv(f"{prefix}_PASSWORD"):
+        script = "setup_reader.py" if reader else "setup_db.py"
+        raise SystemExit(f"Database login is not set up. Run scripts/{script} first.")
     return psycopg.connect(
         host=os.environ["DB_HOST"],
         port=os.environ["DB_PORT"],
         dbname=os.environ["DB_NAME"],
-        user=os.environ["DB_USER"],
-        password=os.environ["DB_PASSWORD"],
+        user=os.environ[f"{prefix}_USER"],
+        password=os.environ[f"{prefix}_PASSWORD"],
         connect_timeout=10,
     )

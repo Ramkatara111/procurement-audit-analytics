@@ -8,6 +8,7 @@ import argparse
 import time
 
 from src import config
+from src.audit import run_audit
 from src.clean import clean
 from src.convert_xes import check_md5, convert
 from src.load_raw import load
@@ -44,7 +45,13 @@ def phase_3(conn) -> None:
     log("Phase 3 done")
 
 
-PHASES = {1: phase_1, 2: phase_2, 3: phase_3}
+def phase_4(conn) -> None:
+    log("Phase 4: audit rules")
+    todo = run_audit(conn)
+    log(f"Phase 4 not finished: {len(todo)} rules to write" if todo else "Phase 4 done")
+
+
+PHASES = {1: phase_1, 2: phase_2, 3: phase_3, 4: phase_4}
 
 
 def main() -> None:
