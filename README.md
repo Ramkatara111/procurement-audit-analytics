@@ -21,7 +21,7 @@ XES file -> CSV -> PostgreSQL (raw -> clean -> star schema -> audit findings) ->
 Together that is 12,163 different items. A simple point score ranks them, so an auditor can
 start with the **137 high priority** items ([how it works](explain.md)).
 
-| Questions in English (25 with known answers, one run) | Correct |
+| Questions in English (25 with known answers) | Correct |
 |---|---|
 | With my metric definitions | 25 (100%) |
 | Without them | 18 (72%) |

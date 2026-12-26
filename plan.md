@@ -11,7 +11,7 @@ Status: `todo`, `in progress`, `done`. On 2026-12-26 I asked for phases 4 to 6 t
 | 5. Ask in English | done |
 | 6. AI audit note | done |
 | Online version | done |
-| Audit upgrade | done, AI accuracy not measured again yet |
+| Audit upgrade | done |
 
 ## Phase 1: Convert and load
 - [x] Check the MD5
@@ -55,7 +55,7 @@ Status: `todo`, `in progress`, `done`. On 2026-12-26 I asked for phases 4 to 6 t
 - [x] Read-only database user, SELECT only, approved tables, row limit, timeout
 - [x] "I can't answer that" when data is missing
 - [x] 25 questions with known answers
-- [x] Real accuracy (Gemini, one run, 2026-12-26): 25 of 25 with the definitions, 18 of 25 without
+- [x] Real accuracy (Gemini, 2026-12-26): 25 of 25 with the definitions, 18 of 25 without
 
 ## Phase 6: AI audit note
 - [x] LLM explains orders already flagged by SQL, using only the given facts
@@ -75,4 +75,4 @@ Status: `todo`, `in progress`, `done`. On 2026-12-26 I asked for phases 4 to 6 t
 - [x] "Check first" page in the dashboard files
 - [x] Open the new page in Power BI, check it and take new screenshots
 - [x] Copy the new tables to Neon, then push, then check the live app
-- [ ] Measure the accuracy again with rule 4 in the data (needs 50 Gemini calls)
+- [x] Measure the accuracy again with rule 4 in the data: again 25 of 25 with the definitions, 18 of 25 without

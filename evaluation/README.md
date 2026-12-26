@@ -4,16 +4,15 @@ The app turns an English question into SQL. This test measures how often it is r
 and without the business definitions in [config/metrics.md](../config/metrics.md).
 
 **Result:** 25 of 25 (100%) with the definitions, 18 of 25 (72%) without.
-One run on 2026-12-26 with `gemini-3.5-flash-lite`.
-
-This run was made before audit rule 4 was added. Today the answers to 17 and 18 are 12,163 and 7.24%,
-and the answer to 19 is also different.
+Measured on 2026-12-26 with `gemini-3.5-flash-lite`, after audit rule 4 was added. A run before
+rule 4 gave the same score, with the same 7 questions wrong.
 
 **How an answer is checked:** the result of the AI's SQL is compared with the result of a
 known correct query. The SQL text may differ. Numbers are compared to 1 decimal.
 
-**Limits:** this is one run on a small test. The questions and definitions were written for
-the same project, so expect lower accuracy on new questions.
+**Limits:** this is a small test, and no question asks about rule 4 or the "check first" list.
+The questions and definitions were written for the same project, so expect lower accuracy on
+new questions.
 
 ## 20 questions the data can answer
 
@@ -35,9 +34,9 @@ the same project, so expect lower accuracy on new questions.
 | 14 | How many orders were paid before the goods arrived? | 14 | ✅ | ❌ |
 | 15 | How many orders had a price change after ordering? | 7,639 | ✅ | ❌ |
 | 16 | How many orders were created and received by the same person? | 2,372 | ✅ | ❌ |
-| 17 | How many different order items are flagged by the audit rules? | 9,931 | ✅ | ✅ |
-| 18 | What is the flag rate in percent? | 5.92 | ✅ | ❌ |
-| 19 | Which vendor id has the most flagged order items, and how many? | vendorID_0197, 700 | ✅ | ✅ |
+| 17 | How many different order items are flagged by the audit rules? | 12,163 | ✅ | ✅ |
+| 18 | What is the flag rate in percent? | 7.24 | ✅ | ❌ |
+| 19 | Which vendor id has the most flagged order items, and how many? | vendorID_0550, 1,139 | ✅ | ✅ |
 | 20 | For simple orders, what is the average number of days from goods receipt to payment? | 65.72 | ✅ | ❌ |
 
 ## 5 questions the data cannot answer
@@ -57,10 +56,10 @@ Here the right answer is "I can't answer that".
 | # | What the AI did | What was missing |
 |---|---|---|
 | 5, 20 | Said it could not answer | What a "simple" order is |
-| 14 | Answered 89, not 14 | Check only simple orders |
+| 14 | Answered 8, not 14 | Count order items, not whole orders |
 | 15 | Answered 5,227, not 7,639 | Count order items, not whole orders, and only simple ones with a change after ordering |
-| 16 | Answered 6,913, not 2,372 | Count order items, only simple ones, and leave out batch users |
-| 18 | Answered 3.95%, not 5.92% | Divide by simple items, not by all items |
+| 16 | Answered 8,518, not 2,372 | Check only simple orders, and leave out batch users |
+| 18 | Answered 4.84%, not 7.24% | Divide by simple items, not by all items |
 | 25 | Answered "00010" | The data has no product names. 00010 is only a line number in an order |
 
 The SQL for 14, 15, 16, 18 and 25 ran without any error, so nothing warned the user that

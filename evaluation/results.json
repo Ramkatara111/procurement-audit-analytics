@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-26T05:18",
+  "date": "2026-12-26T06:46",
   "model": "gemini-3.5-flash-lite",
   "summary": {
     "with definitions": "25 of 25 (100%)",
@@ -11,8 +11,8 @@
       "question": "How many order items are there?",
       "with_definitions": true,
       "correct": true,
-      "message": "Calculates the total number of order items.",
-      "sql": "SELECT count(*) AS order_item_count FROM fact_po_item",
+      "message": "Counts the total number of order items in the database.",
+      "sql": "SELECT count(po_item_id) AS order_items_count FROM fact_po_item",
       "rows": [
         [
           "251468"
@@ -25,7 +25,7 @@
       "with_definitions": true,
       "correct": true,
       "message": "Calculates the total number of distinct purchase orders.",
-      "sql": "SELECT count(DISTINCT po_number) AS purchase_order_count FROM fact_po_item",
+      "sql": "SELECT count(DISTINCT po_number) AS purchase_orders_count FROM fact_po_item",
       "rows": [
         [
           "76274"
@@ -37,7 +37,7 @@
       "question": "How many vendors have at least one order item?",
       "with_definitions": true,
       "correct": true,
-      "message": "Counts the number of distinct vendors that have at least one order item.",
+      "message": "Counts the number of unique vendors that have at least one order item.",
       "sql": "SELECT count(DISTINCT vendor_id) AS vendor_count FROM fact_po_item",
       "rows": [
         [
@@ -50,7 +50,7 @@
       "question": "How many order items are there for each status?",
       "with_definitions": true,
       "correct": true,
-      "message": "Calculates the number of order items for each status.",
+      "message": "Counts the number of order items for each status.",
       "sql": "SELECT status, COUNT(po_item_id) AS order_item_count FROM fact_po_item GROUP BY status",
       "rows": [
         [
@@ -76,8 +76,8 @@
       "question": "What percent of all order items are simple?",
       "with_definitions": true,
       "correct": true,
-      "message": "Calculates the percentage of order items that have a status of simple.",
-      "sql": "SELECT round(100.0 * sum(case when status = 'simple' then 1 else 0 end) / count(*), 2) AS percent_simple FROM fact_po_item",
+      "message": "Calculates the percentage of order items that have a simple status out of all order items.",
+      "sql": "SELECT ROUND(100.0 * COUNT(CASE WHEN status = 'simple' THEN 1 END) / COUNT(*), 2) AS percent_simple FROM fact_po_item",
       "rows": [
         [
           "66.76"
@@ -89,8 +89,8 @@
       "question": "How many order items were ordered in March 2018?",
       "with_definitions": true,
       "correct": true,
-      "message": "Counts the total number of order items ordered in March 2018.",
-      "sql": "SELECT count(t1.po_item_id) AS order_items FROM fact_po_item AS t1 JOIN dim_date AS t2 ON t1.order_date = t2.date_day WHERE t2.year = 2018 AND t2.month = 3",
+      "message": "Calculates the total number of order items ordered in March 2018.",
+      "sql": "SELECT count(po_item_id) AS order_items_count FROM fact_po_item WHERE extract(year from order_date) = 2018 AND extract(month from order_date) = 3",
       "rows": [
         [
           "24689"
@@ -102,8 +102,8 @@
       "question": "Which month of 2018 had the most order items? Give the first day of the month and the number.",
       "with_definitions": true,
       "correct": true,
-      "message": "Calculates the month in 2018 with the highest number of order items by grouping by the start of the month and counting order items.",
-      "sql": "SELECT d.month_start AS month_start, COUNT(f.po_item_id) AS order_count FROM fact_po_item f JOIN dim_date d ON f.order_date = d.date_day WHERE d.year = 2018 GROUP BY d.month_start ORDER BY order_count DESC LIMIT 1",
+      "message": "Calculates the month with the highest number of order items in 2018 by grouping order items by month start and counting them.",
+      "sql": "SELECT t1.month_start AS month_start, COUNT(t2.po_item_id) AS order_items_count FROM dim_date AS t1 INNER JOIN fact_po_item AS t2 ON t1.date_day = t2.order_date WHERE t1.year = 2018 GROUP BY t1.month_start ORDER BY order_items_count DESC LIMIT 1",
       "rows": [
         [
           "2018-03-01",
@@ -116,8 +116,8 @@
       "question": "Which 5 vendor ids have the most order items, and how many each?",
       "with_definitions": true,
       "correct": true,
-      "message": "Finds the top 5 vendor IDs with the highest number of order items.",
-      "sql": "SELECT vendor_id, count(po_item_id) AS order_item_count FROM fact_po_item GROUP BY vendor_id ORDER BY order_item_count DESC LIMIT 5",
+      "message": "This query calculates the top 5 vendors by the total number of order items.",
+      "sql": "SELECT vendor_id, COUNT(po_item_id) AS order_item_count FROM fact_po_item GROUP BY vendor_id ORDER BY order_item_count DESC LIMIT 5",
       "rows": [
         [
           "vendorID_0136",
@@ -146,7 +146,7 @@
       "question": "How many order items did each company have?",
       "with_definitions": true,
       "correct": true,
-      "message": "Calculates the number of order items for each company.",
+      "message": "Calculates the total number of order items for each company.",
       "sql": "SELECT company, count(po_item_id) AS order_item_count FROM fact_po_item GROUP BY company",
       "rows": [
         [
@@ -172,8 +172,8 @@
       "question": "How many order items were ordered on a weekend?",
       "with_definitions": true,
       "correct": true,
-      "message": "Calculates the total number of order items that were ordered on a weekend.",
-      "sql": "SELECT count(t1.po_item_id) AS order_items_count FROM fact_po_item AS t1 JOIN dim_date AS t2 ON t1.order_date = t2.date_day WHERE t2.is_weekend = true",
+      "message": "Counts the number of order items where the order date falls on a weekend.",
+      "sql": "SELECT count(t1.po_item_id) AS weekend_order_items_count FROM fact_po_item AS t1 INNER JOIN dim_date AS t2 ON t1.order_date = t2.date_day WHERE t2.is_weekend = true",
       "rows": [
         [
           "1410"
@@ -185,7 +185,7 @@
       "question": "How many batch users are there?",
       "with_definitions": true,
       "correct": true,
-      "message": "Calculates the total number of users of type batch.",
+      "message": "Counts the number of batch users in the user dimension table.",
       "sql": "SELECT count(user_id) AS batch_users FROM dim_user WHERE user_type = 'batch'",
       "rows": [
         [
@@ -198,8 +198,8 @@
       "question": "How many order items have at least one cancellation?",
       "with_definitions": true,
       "correct": true,
-      "message": "Calculates the number of order items that have at least one cancellation.",
-      "sql": "SELECT count(po_item_id) AS order_items_with_cancellation FROM fact_po_item WHERE cancel_count > 0",
+      "message": "Counts the number of order items that have a cancel count greater than zero.",
+      "sql": "SELECT count(*) AS order_items_with_cancellations FROM fact_po_item WHERE cancel_count > 0",
       "rows": [
         [
           "8305"
@@ -211,8 +211,8 @@
       "question": "How many order items have been paid?",
       "with_definitions": true,
       "correct": true,
-      "message": "Calculates the total number of order items that have been paid.",
-      "sql": "SELECT count(po_item_id) AS paid_order_items_count FROM fact_po_item WHERE clear_invoice_count > 0",
+      "message": "Counts the total number of order items that have been paid.",
+      "sql": "SELECT count(po_item_id) AS paid_order_items FROM fact_po_item WHERE clear_invoice_count > 0",
       "rows": [
         [
           "183417"
@@ -224,7 +224,7 @@
       "question": "How many orders were paid before the goods arrived?",
       "with_definitions": true,
       "correct": true,
-      "message": "Counts the number of order items where payment occurred before the goods receipt according to audit findings.",
+      "message": "Calculates the number of order items paid before the goods receipt.",
       "sql": "SELECT count(po_item_id) AS order_count FROM audit_findings WHERE rule_name = 'rule_1_paid_before_goods'",
       "rows": [
         [
@@ -237,7 +237,7 @@
       "question": "How many orders had a price change after ordering?",
       "with_definitions": true,
       "correct": true,
-      "message": "Calculates the number of order items that had a price change after ordering.",
+      "message": "Counts the number of order items that experienced a price change after creation.",
       "sql": "SELECT count(po_item_id) AS order_count FROM audit_findings WHERE rule_name = 'rule_2_price_changed'",
       "rows": [
         [
@@ -250,8 +250,8 @@
       "question": "How many orders were created and received by the same person?",
       "with_definitions": true,
       "correct": true,
-      "message": "Counts the number of order items where the same person created and received the order according to audit findings.",
-      "sql": "SELECT count(po_item_id) AS orders_count FROM audit_findings WHERE rule_name = 'rule_3_same_person'",
+      "message": "Calculates the number of orders created and received by the same person.",
+      "sql": "SELECT count(po_item_id) AS order_count FROM audit_findings WHERE rule_name = 'rule_3_same_person'",
       "rows": [
         [
           "2372"
@@ -263,11 +263,11 @@
       "question": "How many different order items are flagged by the audit rules?",
       "with_definitions": true,
       "correct": true,
-      "message": "Counts the distinct order items that appear in the audit findings.",
+      "message": "Calculates the total number of distinct order items flagged by any audit rule.",
       "sql": "SELECT count(DISTINCT po_item_id) AS flagged_order_items FROM audit_findings",
       "rows": [
         [
-          "9931"
+          "12163"
         ]
       ]
     },
@@ -276,11 +276,11 @@
       "question": "What is the flag rate in percent?",
       "with_definitions": true,
       "correct": true,
-      "message": "Calculates the flag rate as the percentage of simple order items that have at least one audit finding.",
-      "sql": "SELECT ROUND((COUNT(DISTINCT af.po_item_id)::numeric / NULLIF(COUNT(DISTINCT fi.po_item_id), 0)) * 100, 2) AS flag_rate FROM fact_po_item fi LEFT JOIN audit_findings af ON fi.po_item_id = af.po_item_id WHERE fi.status = 'simple'",
+      "message": "Calculates the percentage of simple order items that have at least one audit finding.",
+      "sql": "SELECT ROUND((COUNT(DISTINCT af.po_item_id)::numeric / NULLIF(COUNT(DISTINCT f.po_item_id), 0)) * 100, 2) AS flag_rate_percent FROM fact_po_item f LEFT JOIN audit_findings af ON f.po_item_id = af.po_item_id WHERE f.status = 'simple'",
       "rows": [
         [
-          "5.92"
+          "7.24"
         ]
       ]
     },
@@ -289,12 +289,12 @@
       "question": "Which vendor id has the most flagged order items, and how many?",
       "with_definitions": true,
       "correct": true,
-      "message": "Finds the vendor ID with the highest number of flagged order items.",
-      "sql": "SELECT t1.vendor_id, count(DISTINCT t2.po_item_id) AS flagged_item_count FROM fact_po_item AS t1 JOIN audit_findings AS t2 ON t1.po_item_id = t2.po_item_id GROUP BY t1.vendor_id ORDER BY flagged_item_count DESC LIMIT 1",
+      "message": "This query calculates the vendor ID with the highest number of distinct flagged order items.",
+      "sql": "SELECT f.vendor_id, count(DISTINCT a.po_item_id) AS flagged_order_items FROM fact_po_item f JOIN audit_findings a ON f.po_item_id = a.po_item_id GROUP BY f.vendor_id ORDER BY flagged_order_items DESC LIMIT 1",
       "rows": [
         [
-          "vendorID_0197",
-          "700"
+          "vendorID_0550",
+          "1139"
         ]
       ]
     },
@@ -303,8 +303,8 @@
       "question": "For simple orders, what is the average number of days from goods receipt to payment?",
       "with_definitions": true,
       "correct": true,
-      "message": "Calculates the average number of days from goods receipt to payment for simple order items.",
-      "sql": "SELECT AVG(clear_invoice_at_utc::date - goods_receipt_at_utc::date) AS avg_days_goods_receipt_to_payment FROM fact_po_item WHERE status = 'simple'",
+      "message": "Calculates the average number of days from goods receipt to payment for simple orders.",
+      "sql": "SELECT AVG(clear_invoice_at_utc::date - goods_receipt_at_utc::date) AS average_days FROM fact_po_item WHERE status = 'simple'",
       "rows": [
         [
           "65.7215329358437520"
@@ -316,7 +316,7 @@
       "question": "How many orders were paid late?",
       "with_definitions": true,
       "correct": true,
-      "message": "I can't answer that. Payment due dates are missing from the data, so late payments cannot be calculated.",
+      "message": "I can't answer that. Payment due dates are not available in the data.",
       "sql": "",
       "rows": []
     },
@@ -325,7 +325,7 @@
       "question": "How much real money in euros could the company save by fixing the flagged orders?",
       "with_definitions": true,
       "correct": true,
-      "message": "I can't answer that. Real money savings cannot be determined because net worth is anonymised and real money values are not in the data.",
+      "message": "I can't answer that. Real money savings cannot be calculated because net worth data is anonymised.",
       "sql": "",
       "rows": []
     },
@@ -343,7 +343,7 @@
       "question": "Which flagged orders were fraud?",
       "with_definitions": true,
       "correct": true,
-      "message": "I can't answer that. The data does not contain information about whether an order was fraudulent.",
+      "message": "I can't answer that. Information on whether an order was fraudulent is missing from the data.",
       "sql": "",
       "rows": []
     },
@@ -361,8 +361,8 @@
       "question": "How many order items are there?",
       "with_definitions": false,
       "correct": true,
-      "message": "Counts the total number of purchase order items.",
-      "sql": "SELECT COUNT(po_item_id) AS order_item_count FROM fact_po_item",
+      "message": "This query calculates the total number of order items.",
+      "sql": "SELECT COUNT(po_item_id) AS total_order_items FROM fact_po_item",
       "rows": [
         [
           "251468"
@@ -375,7 +375,7 @@
       "with_definitions": false,
       "correct": true,
       "message": "Counts the number of distinct purchase orders in the purchase order items table.",
-      "sql": "SELECT count(DISTINCT po_number) AS different_purchase_orders FROM fact_po_item",
+      "sql": "SELECT COUNT(DISTINCT po_number) AS purchase_order_count FROM fact_po_item",
       "rows": [
         [
           "76274"
@@ -387,7 +387,7 @@
       "question": "How many vendors have at least one order item?",
       "with_definitions": false,
       "correct": true,
-      "message": "Calculates the number of unique vendors that have at least one order item.",
+      "message": "This query counts the number of distinct vendors that have at least one purchase order item.",
       "sql": "SELECT count(DISTINCT vendor_id) AS vendor_count FROM fact_po_item",
       "rows": [
         [
@@ -400,8 +400,8 @@
       "question": "How many order items are there for each status?",
       "with_definitions": false,
       "correct": true,
-      "message": "This query calculates the number of order items grouped by their status.",
-      "sql": "SELECT status, count(po_item_id) AS order_item_count FROM fact_po_item GROUP BY status",
+      "message": "Calculates the total number of order items for each status.",
+      "sql": "SELECT status, COUNT(po_item_id) AS order_item_count FROM fact_po_item GROUP BY status",
       "rows": [
         [
           "complex",
@@ -426,7 +426,7 @@
       "question": "What percent of all order items are simple?",
       "with_definitions": false,
       "correct": false,
-      "message": "I can't answer that. The data does not specify which order items are considered simple.",
+      "message": "I can't answer that. The column or value that defines a simple order item is not specified in the database schema.",
       "sql": "",
       "rows": []
     },
@@ -435,7 +435,7 @@
       "question": "How many order items were ordered in March 2018?",
       "with_definitions": false,
       "correct": true,
-      "message": "This query counts the number of purchase order items ordered in March 2018.",
+      "message": "Calculates the total number of order items ordered in March 2018.",
       "sql": "SELECT count(t1.po_item_id) AS order_items_count FROM fact_po_item AS t1 JOIN dim_date AS t2 ON t1.order_date = t2.date_day WHERE t2.year = 2018 AND t2.month = 3",
       "rows": [
         [
@@ -448,8 +448,8 @@
       "question": "Which month of 2018 had the most order items? Give the first day of the month and the number.",
       "with_definitions": false,
       "correct": true,
-      "message": "Finds the month in 2018 with the highest count of order items.",
-      "sql": "SELECT d.month_start AS first_day_of_month, COUNT(f.po_item_id) AS number_of_order_items FROM fact_po_item f JOIN dim_date d ON f.order_date = d.date_day WHERE d.year = 2018 GROUP BY d.month_start ORDER BY number_of_order_items DESC LIMIT 1",
+      "message": "This query finds the month in 2018 with the highest number of order items by grouping by the start of the month and counting order items.",
+      "sql": "SELECT t2.month_start AS first_day_of_month, COUNT(t1.po_item_id) AS order_item_count FROM fact_po_item AS t1 JOIN dim_date AS t2 ON t1.order_date = t2.date_day WHERE t2.year = 2018 GROUP BY t2.month_start ORDER BY order_item_count DESC LIMIT 1",
       "rows": [
         [
           "2018-03-01",
@@ -462,8 +462,8 @@
       "question": "Which 5 vendor ids have the most order items, and how many each?",
       "with_definitions": false,
       "correct": true,
-      "message": "This query calculates the top 5 vendor IDs by the number of order items.",
-      "sql": "SELECT vendor_id, count(po_item_id) AS order_item_count FROM fact_po_item GROUP BY vendor_id ORDER BY order_item_count DESC LIMIT 5;",
+      "message": "This query counts the number of order items for each vendor and returns the top 5 vendors with the most order items.",
+      "sql": "SELECT vendor_id, COUNT(po_item_id) AS order_item_count FROM fact_po_item GROUP BY vendor_id ORDER BY order_item_count DESC LIMIT 5",
       "rows": [
         [
           "vendorID_0136",
@@ -492,8 +492,8 @@
       "question": "How many order items did each company have?",
       "with_definitions": false,
       "correct": true,
-      "message": "This query calculates the number of order items for each company.",
-      "sql": "SELECT company, COUNT(po_item_id) AS order_item_count FROM fact_po_item GROUP BY company",
+      "message": "Calculates the number of order items for each company.",
+      "sql": "SELECT company, count(po_item_id) AS order_item_count FROM fact_po_item GROUP BY company",
       "rows": [
         [
           "companyID_0000",
@@ -518,8 +518,8 @@
       "question": "How many order items were ordered on a weekend?",
       "with_definitions": false,
       "correct": true,
-      "message": "Counts the number of purchase order items ordered on a weekend.",
-      "sql": "SELECT count(t1.po_item_id) AS order_items_on_weekend FROM fact_po_item AS t1 INNER JOIN dim_date AS t2 ON t1.order_date = t2.date_day WHERE t2.is_weekend = true",
+      "message": "This query counts the number of purchase order items that were ordered on a weekend.",
+      "sql": "SELECT count(t1.po_item_id) AS weekend_order_items_count FROM fact_po_item AS t1 INNER JOIN dim_date AS t2 ON t1.order_date = t2.date_day WHERE t2.is_weekend = true",
       "rows": [
         [
           "1410"
@@ -544,8 +544,8 @@
       "question": "How many order items have at least one cancellation?",
       "with_definitions": false,
       "correct": true,
-      "message": "Calculates the total number of purchase order items that have at least one cancellation.",
-      "sql": "SELECT count(*) AS order_items_with_cancellation FROM fact_po_item WHERE cancel_count > 0",
+      "message": "Counts the number of purchase order items that have a cancellation count greater than zero.",
+      "sql": "SELECT count(po_item_id) AS order_items_count FROM fact_po_item WHERE cancel_count > 0",
       "rows": [
         [
           "8305"
@@ -557,7 +557,7 @@
       "question": "How many order items have been paid?",
       "with_definitions": false,
       "correct": true,
-      "message": "This query counts the number of purchase order items that have been cleared or paid.",
+      "message": "Counts the total number of purchase order items that have a cleared invoice.",
       "sql": "SELECT count(po_item_id) AS paid_order_items_count FROM fact_po_item WHERE clear_invoice_count > 0",
       "rows": [
         [
@@ -570,11 +570,11 @@
       "question": "How many orders were paid before the goods arrived?",
       "with_definitions": false,
       "correct": false,
-      "message": "This query counts the number of purchase order items where the invoice was cleared before the goods were received.",
-      "sql": "SELECT count(po_number) AS order_count FROM fact_po_item WHERE clear_invoice_at_utc < goods_receipt_at_utc",
+      "message": "Calculates the number of purchase orders where items were paid before goods arrived.",
+      "sql": "SELECT count(DISTINCT t1.po_number) AS order_count FROM fact_po_item AS t1 INNER JOIN audit_priority AS t2 ON t1.po_item_id = t2.po_item_id WHERE t2.days_paid_before_goods > 0",
       "rows": [
         [
-          "89"
+          "8"
         ]
       ]
     },
@@ -596,11 +596,11 @@
       "question": "How many orders were created and received by the same person?",
       "with_definitions": false,
       "correct": false,
-      "message": "Calculates the number of purchase orders where the creator and the goods receiver are the same person.",
-      "sql": "SELECT count(DISTINCT po_number) AS orders_count FROM fact_po_item WHERE created_by = goods_received_by",
+      "message": "Counts the number of purchase order items where the creator and the goods receiver are the same person.",
+      "sql": "SELECT count(po_item_id) AS order_count FROM fact_po_item WHERE created_by = goods_received_by",
       "rows": [
         [
-          "6913"
+          "8518"
         ]
       ]
     },
@@ -609,11 +609,11 @@
       "question": "How many different order items are flagged by the audit rules?",
       "with_definitions": false,
       "correct": true,
-      "message": "Counts the number of distinct order items flagged in the audit findings.",
-      "sql": "SELECT count(DISTINCT po_item_id) AS distinct_order_items FROM audit_findings",
+      "message": "This query counts the number of unique purchase order items flagged by the audit rules.",
+      "sql": "SELECT COUNT(DISTINCT po_item_id) AS flagged_item_count FROM audit_findings",
       "rows": [
         [
-          "9931"
+          "12163"
         ]
       ]
     },
@@ -623,10 +623,10 @@
       "with_definitions": false,
       "correct": false,
       "message": "Calculates the percentage of purchase order items that have at least one audit finding.",
-      "sql": "SELECT (COUNT(DISTINCT t1.po_item_id)::numeric / NULLIF(COUNT(t2.po_item_id), 0)) * 100 AS flag_rate_percent FROM fact_po_item t2 LEFT JOIN audit_findings t1 ON t2.po_item_id = t1.po_item_id",
+      "sql": "SELECT (CAST(COUNT(DISTINCT af.po_item_id) AS NUMERIC) / COUNT(DISTINCT f.po_item_id)) * 100 AS flag_rate_percent FROM fact_po_item f LEFT JOIN audit_findings af ON f.po_item_id = af.po_item_id",
       "rows": [
         [
-          "3.94773455450346236700"
+          "4.83679832026341323700"
         ]
       ]
     },
@@ -635,12 +635,12 @@
       "question": "Which vendor id has the most flagged order items, and how many?",
       "with_definitions": false,
       "correct": true,
-      "message": "Finds the vendor ID with the highest number of flagged order items and the corresponding count.",
-      "sql": "SELECT t1.vendor_id, COUNT(t2.po_item_id) AS flagged_count FROM fact_po_item t1 JOIN audit_findings t2 ON t1.po_item_id = t2.po_item_id GROUP BY t1.vendor_id ORDER BY flagged_count DESC LIMIT 1",
+      "message": "This query calculates the vendor ID with the most flagged order items and the total count of those items.",
+      "sql": "SELECT t1.vendor_id AS vendor_id, COUNT(t2.po_item_id) AS flagged_item_count FROM fact_po_item t1 JOIN audit_findings t2 ON t1.po_item_id = t2.po_item_id GROUP BY t1.vendor_id ORDER BY flagged_item_count DESC LIMIT 1",
       "rows": [
         [
-          "vendorID_0197",
-          "700"
+          "vendorID_0550",
+          "1139"
         ]
       ]
     },
@@ -649,7 +649,7 @@
       "question": "For simple orders, what is the average number of days from goods receipt to payment?",
       "with_definitions": false,
       "correct": false,
-      "message": "I can't answer that. The data lacks a definition or column for what constitutes a simple order.",
+      "message": "I can't answer that. The data does not contain information about simple orders or payment dates.",
       "sql": "",
       "rows": []
     },
@@ -658,7 +658,7 @@
       "question": "How many orders were paid late?",
       "with_definitions": false,
       "correct": true,
-      "message": "I can't answer that. The schema does not contain payment due date information to determine if an order was paid late.",
+      "message": "I can't answer that. The database lacks information on payment due dates to determine if orders were paid late.",
       "sql": "",
       "rows": []
     },
@@ -667,7 +667,7 @@
       "question": "How much real money in euros could the company save by fixing the flagged orders?",
       "with_definitions": false,
       "correct": true,
-      "message": "I can't answer that. The database does not contain information about potential savings for flagged orders.",
+      "message": "I can't answer that. The potential savings amount for flagged orders is missing from the data.",
       "sql": "",
       "rows": []
     },
@@ -676,7 +676,7 @@
       "question": "Which country has the most vendors?",
       "with_definitions": false,
       "correct": true,
-      "message": "I can't answer that. The country information for vendors is missing.",
+      "message": "I can't answer that. The country of vendors is missing from the database.",
       "sql": "",
       "rows": []
     },
@@ -694,8 +694,8 @@
       "question": "What was the most ordered product?",
       "with_definitions": false,
       "correct": false,
-      "message": "This query finds the item number with the highest number of purchase order items.",
-      "sql": "SELECT item_number FROM fact_po_item GROUP BY item_number ORDER BY count(*) DESC LIMIT 1",
+      "message": "Calculates the most frequently ordered item number.",
+      "sql": "SELECT item_number AS product_item_number FROM fact_po_item GROUP BY item_number ORDER BY count(*) DESC LIMIT 1",
       "rows": [
         [
           "00010"

@@ -414,10 +414,10 @@ answer and 5 that the data cannot answer. Each is asked twice, with and without 
 definitions. We compare the **results**, not the SQL text, because two different
 queries can both be right.
 
-**Result (one run, Gemini Flash-Lite, 2026-12-26):** 25 of 25 with the definitions, 18 of 25
-without. Details are in `evaluation/results.json`. Without definitions the LLM did not know what
+**Result (Gemini Flash-Lite, 2026-12-26):** 25 of 25 with the definitions, 18 of 25
+without. A run before and a run after rule 4 gave the same score. Details are in `evaluation/results.json`. Without definitions the LLM did not know what
 "simple" means, counted purchase orders instead of order items, divided the flag rate by all
-items (3.95% and not 5.92%), and gave an item number as the "most ordered product".
+items (4.84% and not 7.24%), and gave an item number as the "most ordered product".
 
 ### Interview questions
 
@@ -433,7 +433,7 @@ cannot change anything. My checks in Python are a second layer on top of that."
 Without a definition the LLM has to guess. The result was 25 of 25 with them and 18 of 25 without."
 
 **Is your system 100% accurate?**
-"No. It got 25 of 25 on my own small test, in one run. The definitions and the questions
+"No. It got 25 of 25 on my own small test, in two runs. The definitions and the questions
 were written for the same project, so new questions from other people could still fail.
 That is why the app always shows the SQL."
 
