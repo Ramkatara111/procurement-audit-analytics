@@ -21,6 +21,16 @@ XES file -> CSV -> PostgreSQL (raw -> clean -> star schema -> audit findings) ->
 
 A flag means "check this item", not "something is wrong". Money values are anonymised.
 
+## Dashboard
+**Overview.** Order items with bad dates (266) are left out, so the total is 251,468.
+The screenshots use Indian number format: 2,51,468 is 251,468.
+
+![Overview page: 9,931 of 167,887 simple items are flagged, a flag rate of 5.92%](screenshots/overview.png)
+
+**Flagged items.** Vendors and users are anonymous ids from the source data.
+
+![Flagged items page: top 10 vendors, top 10 users and a table with every flagged item](screenshots/flagged_items.png)
+
 ## Run it (Windows, PostgreSQL 18, Python 3.14)
 Put `BPI_Challenge_2019.xes` in `data/raw/`, then:
 ```powershell
