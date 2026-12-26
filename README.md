@@ -31,12 +31,14 @@ See [all 25 questions, the results and why 7 were wrong](evaluation/README.md).
 A flag means "check this item", not "something is wrong". Money values are anonymised.
 
 ## Dashboard
-These screenshots show the first three rules, before the fourth rule and the "Check first" page were added.
-
 **Overview.** Order items with bad dates (266) are left out, so the total is 251,468.
 The screenshots use Indian number format: 2,51,468 is 251,468.
 
-![Overview page: 9,931 of 167,887 simple items are flagged, a flag rate of 5.92%](screenshots/overview.png)
+![Overview page: 12,163 of 167,887 simple items are flagged, a flag rate of 7.24%](screenshots/overview.png)
+
+**Check first.** Every flagged item, ranked by a simple point score.
+
+![Check first page: 137 high, 4,499 medium and 7,527 low priority items, with a ranked table](screenshots/check_first.png)
 
 **Flagged items.** Vendors and users are anonymous ids from the source data.
 

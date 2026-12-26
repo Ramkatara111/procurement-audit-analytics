@@ -73,6 +73,6 @@ Status: `todo`, `in progress`, `done`. On 2026-12-26 I asked for phases 4 to 6 t
 - [x] Ranked list of what to check first: 137 high, 4,499 medium, 7,527 low
 - [x] "Check first" tab in the app
 - [x] "Check first" page in the dashboard files
-- [ ] Open the new page in Power BI, check it and take new screenshots
+- [x] Open the new page in Power BI, check it and take new screenshots
 - [ ] Copy the new tables to Neon, then push, then check the live app
 - [ ] Measure the accuracy again with rule 4 in the data (needs 50 Gemini calls)
