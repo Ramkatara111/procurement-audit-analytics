@@ -27,7 +27,8 @@ py -3.14 -m venv .venv
 .\.venv\Scripts\python.exe -m pytest                 # tests
 .\.venv\Scripts\python.exe scripts\run_sql.py sql\rules\rule_1_paid_before_goods.sql   # try a query, read-only
 .\.venv\Scripts\python.exe scripts\setup_reader.py   # once: read-only user for app and Power BI
-.\.venv\Scripts\python.exe -m streamlit run app.py    # the app
+.\.venv\Scripts\python.exe scripts\deploy_db.py       # copy the 5 app tables to the online database (Neon)
+.\.venv\Scripts\python.exe -m streamlit run app.py --server.address localhost    # the app
 .\.venv\Scripts\python.exe -m evaluation.run_evaluation # 50 Gemini calls, free limit, 4 minutes: ask first
 ```
 

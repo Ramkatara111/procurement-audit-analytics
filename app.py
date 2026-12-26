@@ -1,4 +1,4 @@
-"""The web app. Start it with:  .venv\\Scripts\\python.exe -m streamlit run app.py"""
+"""The web app. Start it with:  .venv\\Scripts\\python.exe -m streamlit run app.py --server.address localhost"""
 import pandas as pd
 import streamlit as st
 
@@ -10,7 +10,8 @@ from src.llm import LLMError
 
 st.set_page_config(page_title="Procurement Audit Analytics", layout="wide")
 st.title("Procurement Audit Analytics")
-st.caption("BPI Challenge 2019 data. Money values are anonymised, so they are not real euros.")
+st.caption("BPI Challenge 2019 data. Money values are anonymised, so they are not real euros. "
+           "Questions are sent to Google Gemini, so do not type anything private.")
 
 question_tab, note_tab = st.tabs(["Ask a question", "Audit note"])
 

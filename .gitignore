@@ -1,5 +1,6 @@
 # secrets
 .env
+.streamlit/secrets.toml
 *.key
 *.pem
 # data is large and stays local

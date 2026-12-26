@@ -40,7 +40,7 @@ py -3.14 -m venv .venv
 .\.venv\Scripts\python.exe scripts\setup_reader.py   # once, creates the read-only user
 .\.venv\Scripts\python.exe run.py                    # phases 1 to 4
 .\.venv\Scripts\python.exe -m pytest                 # tests
-.\.venv\Scripts\python.exe -m streamlit run app.py   # app, needs GEMINI_API_KEY in .env
+.\.venv\Scripts\python.exe -m streamlit run app.py --server.address localhost   # app, needs GEMINI_API_KEY in .env
 ```
 Dashboard: open `dashboard/ProcurementAudit.pbip` in Power BI Desktop.
 

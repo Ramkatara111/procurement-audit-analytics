@@ -49,7 +49,7 @@ APPROVED_TABLES = ["fact_po_item", "dim_vendor", "dim_user", "dim_date", "audit_
 
 
 def connect(reader: bool = False) -> psycopg.Connection:
-    """Connect using .env. reader=True uses the read-only user."""
+    """Connect using .env (online: the app's secrets). reader=True uses the read-only user."""
     load_dotenv(ROOT / ".env")
     prefix = "READER" if reader else "DB"
     if not os.getenv(f"{prefix}_PASSWORD"):
@@ -61,5 +61,6 @@ def connect(reader: bool = False) -> psycopg.Connection:
         dbname=os.environ["DB_NAME"],
         user=os.environ[f"{prefix}_USER"],
         password=os.environ[f"{prefix}_PASSWORD"],
+        sslmode=os.getenv("DB_SSLMODE", "prefer"),  # "require" online
         connect_timeout=10,
     )

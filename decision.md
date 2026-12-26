@@ -193,3 +193,11 @@ Each entry: the options, what we chose, why, and the downside.
 - **Chose:** one retry, then block it.
 - **Why:** an auditor may copy the text and miss a warning.
 - **Downside:** sometimes a harmless note is blocked, for example for writing "two".
+
+## Online version
+
+### 31. Neon and Streamlit Community Cloud
+- **Options:** run the app only on my PC; put the whole project on a cloud server; free hosting for the app and a small online database.
+- **Chose:** the app on Streamlit Community Cloud and only the five tables it needs (about 88 MB) on Neon, which is PostgreSQL.
+- **Why:** both are free, and the same SQL works because it is still PostgreSQL. The app logs in online as the read-only user, never as the owner.
+- **Downside:** the database sleeps when nobody uses it, so the first visit is slow. The online data changes only when I run `scripts/deploy_db.py` again. All visitors share one free Gemini limit.
