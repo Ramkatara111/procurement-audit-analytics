@@ -430,3 +430,34 @@ Swapping two real dates would pass. That is why the facts are shown next to the 
 
 **Who decides what is a violation?**
 "Only the SQL rules. The LLM is not called at all for an item that was not flagged."
+
+## Going online: Neon and Streamlit Community Cloud
+
+Going online needs two places: one for the database and one for the app.
+
+| Job | Choice | Why not the others |
+|---|---|---|
+| Database | Neon (free PostgreSQL) | Render's free database expires after 30 days |
+| App | Streamlit Community Cloud (free) | Render needs more setup; Vercel is mainly for JavaScript websites |
+
+Only the five tables the app needs (about 88 MB) go online. The raw data stays on my PC.
+[plan.md](plan.md) shows which online steps are done.
+
+### Interview questions
+
+**Why Neon and not Render for the database?**
+"Neon is free PostgreSQL with no time limit, so my SQL did not change. Render's free
+database expires after 30 days and is then deleted, so my project link would stop working."
+
+**Why not Vercel for the app?**
+"My app is built with Streamlit, which needs a Python server that stays connected to the
+browser. Vercel is mainly for JavaScript websites. Streamlit Community Cloud is made for
+Streamlit apps, so it was the simplest choice."
+
+**What is the downside of Neon?**
+"The free database sleeps when nobody uses it, so the first visit can be slow. The online
+data is also a copy: it changes only when I run `scripts/deploy_db.py` again."
+
+**Would you use this setup for a real client?**
+"No, not the free plans. A client needs backups, support and control over where the data
+is stored. For a portfolio with public data, free hosting is enough."

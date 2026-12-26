@@ -10,7 +10,7 @@ Status: `todo`, `in progress`, `done`. On 2026-12-26 I asked for phases 4 to 6 t
 | 4. Audit rules and dashboard | done |
 | 5. Ask in English | done |
 | 6. AI audit note | done |
-| Online version | in progress |
+| Online version | done |
 
 ## Phase 1: Convert and load
 - [x] Check the MD5
@@ -64,5 +64,5 @@ Status: `todo`, `in progress`, `done`. On 2026-12-26 I asked for phases 4 to 6 t
 ## Online version
 - [x] Script that copies the five tables online, tested twice on a temporary PostgreSQL server
 - [x] App tested in a clean copy with only the online settings
-- [ ] Copy the tables to Neon
-- [ ] Start the app on Streamlit Community Cloud and check it
+- [x] Copy the tables to Neon
+- [x] Start the app on Streamlit Community Cloud and check it: https://procurement-audit.streamlit.app/

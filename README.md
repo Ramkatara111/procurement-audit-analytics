@@ -3,6 +3,9 @@
 Finds risky purchase orders in real data (BPI Challenge 2019: 251,734 order items,
 1.6 million events) with SQL rules, shows them in Power BI, and answers questions in English.
 
+**Try the app: [procurement-audit.streamlit.app](https://procurement-audit.streamlit.app/)**
+(free hosting, so the first visit can be slow)
+
 ```
 XES file -> CSV -> PostgreSQL (raw -> clean -> star schema -> audit findings) -> Power BI
                                                                               -> Streamlit app + LLM
