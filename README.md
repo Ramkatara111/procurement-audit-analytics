@@ -22,6 +22,8 @@ XES file -> CSV -> PostgreSQL (raw -> clean -> star schema -> audit findings) ->
 | With my metric definitions | 25 (100%) |
 | Without them | 18 (72%) |
 
+See [all 25 questions, the results and why 7 were wrong](evaluation/README.md).
+
 A flag means "check this item", not "something is wrong". Money values are anonymised.
 
 ## Dashboard
