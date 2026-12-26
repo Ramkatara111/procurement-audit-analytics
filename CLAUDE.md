@@ -36,6 +36,7 @@ py -3.14 -m venv .venv
 - The owner wants finished work, not exercises (changed 2026-12-26). Do the work, explain it
   in `explain.md`, and ask only for passwords, keys or steps that only they can do.
 - After each phase: tests pass, update all five documents, commit.
+- Every push runs the tests on GitHub (`.github/workflows/tests.yml`) with made-up orders from `scripts/make_sample_data.py`.
 - A push updates the live app. If it needs a new table or column, run `deploy_db.py` first.
 - One command (`run.py`) must run phases 1 to 4.
 - Never invent results. Show real output.

@@ -1,5 +1,7 @@
 # Procurement Audit Analytics
 
+[![tests](https://github.com/Ramkatara111/procurement-audit-analytics/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/Ramkatara111/procurement-audit-analytics/actions/workflows/tests.yml)
+
 Finds risky purchase orders in real data (BPI Challenge 2019: 251,734 order items,
 1.6 million events) with SQL rules, shows them in Power BI, and answers questions in English.
 

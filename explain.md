@@ -495,3 +495,37 @@ data is also a copy: it changes only when I run `scripts/deploy_db.py` again."
 **Would you use this setup for a real client?**
 "No, not the free plans. A client needs backups, support and control over where the data
 is stored. For a portfolio with public data, free hosting is enough."
+
+## Automatic tests: GitHub Actions
+
+On every push, GitHub starts a fresh Linux computer and does what `.github/workflows/tests.yml` says:
+
+```
+get the code -> start PostgreSQL 18 -> install packages -> create 2 database users
+-> run 5,000 made-up orders through the pipeline -> run the tests
+```
+
+It takes about a minute. The badge in the README is green if the tests passed and red if they failed.
+No real LLM is called, so it needs no API key and costs nothing.
+
+### Interview questions
+
+**What is CI?**
+"Continuous integration. Every time I push code, all tests run automatically on a clean
+computer. So I find out quickly if a change broke something."
+
+**Why is that better than running the tests on your PC?**
+"I can forget to run them. And a clean computer shows if my code only works because of
+something installed on my PC. Mine is Windows and GitHub's is Linux, so both are tested."
+
+**Where does the test data come from?**
+"A script makes 5,000 orders with known problems, for example paid too early or the same
+person twice. They go through the same code as the real data."
+
+**There is a password in the workflow file. Is that a problem?**
+"No. It belongs to a database that exists for one minute during the test. Real passwords
+are only in `.env` and in the hosting settings, never in git."
+
+**Does a red badge stop the live app from updating?**
+"No. Streamlit updates on every push, even if a test fails. In a real team I would only
+allow changes into the main branch after the tests pass."

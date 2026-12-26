@@ -215,3 +215,9 @@ Each entry: the options, what we chose, why, and the downside.
 - **Chose:** points, all in one SQL file.
 - **Why:** 12,163 items are too many to check. Everybody can see why an item is at the top. Machine learning needs known bad orders, and the data has none.
 - **Downside:** the points are my own judgement. A real audit team should set them.
+
+### 34. Made-up orders for the automatic tests
+- **Options:** upload the real data; skip the tests that need a database; make small, made-up data.
+- **Chose:** 5,000 made-up orders that go through the real cleaning, model and audit code.
+- **Why:** the real file is 728 MB and stays on my PC. With made-up data, the database and safety tests also run on GitHub.
+- **Downside:** one test needs the real file, so it is skipped there. The real totals, such as 251,734 order items, are only checked by `run.py` on my PC.
