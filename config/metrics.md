@@ -17,9 +17,15 @@ This is the only place where business words are defined. The app sends it to the
 
 ## Audit rules
 Results are in `audit_findings`, one row per rule and order item. Rules run only on `simple` items.
+
+**If a question describes one of these rules, even in other words, count the rows of that rule in `audit_findings`.**
+Do not rebuild the rule from `fact_po_item`: that also counts items that are not `simple`, which the rules do not check.
+Say in the explanation that only simple orders are checked.
+Only exception: the user clearly asks for all orders or for another status. Then use `fact_po_item` with the same condition.
+
 - `rule_1_paid_before_goods`: paid on an earlier day than the goods receipt
 - `rule_2_price_changed`: price changed after the order was created
-- `rule_3_same_person`: the same human ordered and received
+- `rule_3_same_person`: `created_by = goods_received_by`, and this user is human (`dim_user.user_type = 'human'`). Batch users and `NONE` are not a person
 - `rule_4_ordered_after_invoice`: the order was created on a later day than the date on the vendor's invoice
 - **flagged item**: an item with at least one row in `audit_findings`. Count `DISTINCT po_item_id`, because one item can break more than one rule.
 - **flag rate**: flagged items divided by all `simple` items, in percent.

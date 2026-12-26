@@ -25,8 +25,13 @@ start with the **137 high priority** items ([how it works](explain.md)).
 
 | Questions in English (25 with known answers) | Correct |
 |---|---|
-| With my metric definitions | 25 (100%) |
-| Without them | 18 (72%) |
+| With my metric definitions, run 1 | 25 (100%) |
+| With my metric definitions, run 2 | 25 (100%) |
+| With my metric definitions, run 3 | 25 (100%) |
+| Without them, one run | 18 (72%) |
+
+This is a small test, not proof. The live app once gave a wrong answer to a question that had
+passed the test ([what happened](challenges.md)), so the app always shows its SQL.
 
 See [all 25 questions, the results and why 7 were wrong](evaluation/README.md).
 

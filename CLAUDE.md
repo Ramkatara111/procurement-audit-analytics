@@ -29,7 +29,7 @@ py -3.14 -m venv .venv
 .\.venv\Scripts\python.exe scripts\setup_reader.py   # once: read-only user for app and Power BI
 .\.venv\Scripts\python.exe scripts\deploy_db.py       # copy the 6 app tables to the online database (Neon)
 .\.venv\Scripts\python.exe -m streamlit run app.py --server.address localhost    # the app
-.\.venv\Scripts\python.exe -m evaluation.run_evaluation # 50 Gemini calls, free limit, 4 minutes: ask first
+.\.venv\Scripts\python.exe -m evaluation.run_evaluation # 3 runs, 75 Gemini calls, 6 minutes: ask first. Report every run
 ```
 
 ## Rules

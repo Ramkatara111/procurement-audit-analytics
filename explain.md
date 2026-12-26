@@ -411,12 +411,20 @@ database. The app always shows the SQL.
 "flag rate" means and what is not in the data.
 
 **Testing accuracy.** `evaluation/questions.py` has 25 questions: 20 with a correct SQL
-answer and 5 that the data cannot answer. Each is asked twice, with and without the
-definitions. We compare the **results**, not the SQL text, because two different
+answer and 5 that the data cannot answer. Each is asked with the definitions
+(3 runs) and without them (1 run). We compare the **results**, not the SQL text, because two different
 queries can both be right.
 
-**Result (Gemini Flash-Lite, 2026-12-26):** 25 of 25 with the definitions, 18 of 25
-without. A run before and a run after rule 4 gave the same score. Details are in `evaluation/results.json`. Without definitions the LLM did not know what
+**Result (Gemini Flash-Lite, 2026-12-26):** 25 of 25 in all 3 runs with the
+definitions, 18 of 25 in one run without. Details are in `evaluation/results.json`.
+
+**A wrong answer that the test missed.** The live app once said that 5,081 orders were created and
+received by the same person. The right answer is 2,372. The AI had counted orders of every status,
+but the rule checks only simple orders. The same question had passed the test twice, because the AI
+does not always write the same SQL. Now the definitions say: if a question matches an audit rule,
+count from `audit_findings`, unless the user asks for all orders.
+
+**Without the definitions.** Without definitions the LLM did not know what
 "simple" means, counted purchase orders instead of order items, divided the flag rate by all
 items (4.84% and not 7.24%), and gave an item number as the "most ordered product".
 
@@ -431,12 +439,16 @@ cannot change anything. My checks in Python are a second layer on top of that."
 
 **Why did you test with and without definitions?**
 "To measure whether they help. A word like flag rate can be calculated in several ways.
-Without a definition the LLM has to guess. The result was 25 of 25 with them and 18 of 25 without."
+Without a definition the LLM has to guess. The result was 25 of 25 with them, in 3 runs, and 18 of 25 without, in one run."
 
 **Is your system 100% accurate?**
-"No. It got 25 of 25 on my own small test, in two runs. The definitions and the questions
-were written for the same project, so new questions from other people could still fail.
-That is why the app always shows the SQL."
+"No. It got 25 of 25 in three runs of my own small test. But before that, the live app gave a wrong
+answer to a question that had passed. I found the cause, made the definition clearer and tested
+three times. New questions can still fail, so the app always shows the SQL."
+
+**Why do you run the test three times?**
+"The AI can write different SQL for the same question. One good run can be luck. So I report every
+run, not only the best one."
 
 **Why Gemini and not another LLM?**
 "It has a free tier, and a small model was enough. All LLM code is in one file, so I can

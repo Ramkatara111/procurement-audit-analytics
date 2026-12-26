@@ -1,9 +1,11 @@
-"""Ask all 25 questions twice: with and without the metric definitions.
+"""Ask all 25 questions several times, because the LLM can answer differently each time.
 
-    .venv\\Scripts\\python.exe -m evaluation.run_evaluation
+    .venv\\Scripts\\python.exe -m evaluation.run_evaluation                      3 runs with the definitions
+    .venv\\Scripts\\python.exe -m evaluation.run_evaluation --runs 1 --without   1 run without them
 
-This makes 50 calls to the LLM. They start slowly, because the free Gemini limit is per minute.
+Each run makes 25 calls to the LLM. They start slowly, because the free Gemini limit is per minute.
 """
+import argparse
 import json
 import time
 from concurrent.futures import ThreadPoolExecutor
@@ -33,33 +35,40 @@ def grade(job: tuple[int, bool]) -> dict:
             "rows": [[str(v) for v in row] for row in result.rows[:10]]}
 
 
-def main() -> None:
-    try:
-        # One call first, so a missing key stops here and not 50 times.
-        first = grade((0, True))
-        jobs = [(n, d) for d in (True, False) for n in range(len(QUESTIONS))][1:]
-        with ThreadPoolExecutor(max_workers=5) as pool:
-            waiting = []
-            for job in jobs:
-                time.sleep(SECONDS_BETWEEN_CALLS)
-                waiting.append(pool.submit(grade, job))
-            results = [first, *(w.result() for w in waiting)]
-    except LLMError as error:
-        raise SystemExit(f"Stopped, no accuracy measured: {error}")
+def ask_all(with_definitions: bool) -> list[dict]:
+    """One run: every question once."""
+    with ThreadPoolExecutor(max_workers=5) as pool:
+        waiting = []
+        for number in range(len(QUESTIONS)):
+            waiting.append(pool.submit(grade, (number, with_definitions)))
+            time.sleep(SECONDS_BETWEEN_CALLS)
+        return [w.result() for w in waiting]
 
-    summary = {}
-    for name, flag in (("with definitions", True), ("without definitions", False)):
-        group = [r for r in results if r["with_definitions"] == flag]
-        right = sum(r["correct"] for r in group)
-        summary[name] = f"{right} of {len(group)} ({100 * right / len(group):.0f}%)"
-        print(f"{name}: {summary[name]}")
-        for r in group:
+
+def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--runs", type=int, default=3, help="how many runs, all of them are saved")
+    parser.add_argument("--without", action="store_true", help="measure without the definitions")
+    args = parser.parse_args()
+    name = "without definitions" if args.without else "with definitions"
+
+    saved = json.loads(RESULTS_PATH.read_text(encoding="utf-8")) if RESULTS_PATH.exists() else {}
+    runs = []
+    for run in range(1, args.runs + 1):
+        try:
+            results = ask_all(not args.without)
+        except LLMError as error:
+            raise SystemExit(f"Stopped in run {run}. Finished runs are saved. {error}")
+        right = sum(r["correct"] for r in results)
+        score = f"{right} of {len(results)} ({100 * right / len(results):.0f}%)"
+        print(f"{name}, run {run}: {score}", flush=True)
+        for r in results:
             if not r["correct"]:
-                print(f"  WRONG {r['number']:>2}. {r['question']}")
-    RESULTS_PATH.write_text(json.dumps(
-        {"date": datetime.now().isoformat(timespec="minutes"), "model": MODEL,
-         "summary": summary, "results": results}, indent=2, ensure_ascii=False), encoding="utf-8")
-    print(f"Saved to {RESULTS_PATH}")
+                print(f"  WRONG {r['number']:>2}. {r['question']}", flush=True)
+        runs.append({"date": datetime.now().isoformat(timespec="minutes"), "model": MODEL,
+                     "score": score, "results": results})
+        saved[name] = runs
+        RESULTS_PATH.write_text(json.dumps(saved, indent=2, ensure_ascii=False), encoding="utf-8")
 
 
 if __name__ == "__main__":

@@ -3,14 +3,22 @@
 The app turns an English question into SQL. This test measures how often it is right, with
 and without the business definitions in [config/metrics.md](../config/metrics.md).
 
-**Result:** 25 of 25 (100%) with the definitions, 18 of 25 (72%) without.
-Measured on 2026-12-26 with `gemini-3.5-flash-lite`, after audit rule 4 was added. A run before
-rule 4 gave the same score, with the same 7 questions wrong.
+**Result** (2026-12-26, `gemini-3.5-flash-lite`):
+
+| | Run 1 | Run 2 | Run 3 |
+|---|---|---|---|
+| With the definitions | 25 of 25 | 25 of 25 | 25 of 25 |
+| Without them | 18 of 25 | not run | not run |
+
+**Why 3 runs?** The AI can write different SQL for the same question. Question 16 was right in both
+earlier test runs, but the live app then answered 5,081 and not 2,372. It had counted orders of
+every status, although the rule checks only simple orders. I made the definitions clearer, and
+the 3 runs above were made after that change.
 
 **How an answer is checked:** the result of the AI's SQL is compared with the result of a
 known correct query. The SQL text may differ. Numbers are compared to 1 decimal.
 
-**Limits:** this is a small test, and no question asks about rule 4 or the "check first" list.
+**Limits:** this is a small test, so 3 perfect runs do not prove that the app is always right. No question asks about rule 4 or the "check first" list.
 The questions and definitions were written for the same project, so expect lower accuracy on
 new questions.
 

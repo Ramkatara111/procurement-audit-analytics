@@ -78,6 +78,7 @@ Status: `todo`, `in progress`, `done`. On 2026-12-26 I asked for phases 4 to 6 t
 - [x] Open the new page in Power BI, check it and take new screenshots
 - [x] Copy the new tables to Neon, then push, then check the live app
 - [x] Measure the accuracy again with rule 4 in the data: again 25 of 25 with the definitions, 18 of 25 without
+- [x] Wrong answer on the live app (5,081, not 2,372): definitions made clearer, then 3 runs with them: 25, 25 and 25 of 25
 
 ## Automatic tests (GitHub Actions)
 - [x] Script that makes 5,000 made-up orders, because the real data is too big for GitHub

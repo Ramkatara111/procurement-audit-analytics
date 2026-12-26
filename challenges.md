@@ -39,3 +39,11 @@ No real problem came up in this phase, so there is nothing to record.
 - **Cause:** dbt runs in quiet mode, and the full data takes about 2 minutes. The database and dbt's own files showed that it was working, and it finished normally.
 - **Fix:** the script now says that dbt is working and how long it takes.
 - **Learned:** a slow step must say that it is slow. It is the same lesson as the password prompt.
+
+## After the launch
+
+### 5. The live app gave a wrong answer that my test had missed
+- **Problem:** "How many orders were created and received by the same person?" returned 5,081 on the live app. The right answer is 2,372.
+- **Cause:** the AI built the rule again from `fact_po_item` and counted orders of every status. The audit rule checks only simple orders. The definitions listed the rules, but did not say that such questions must be counted from `audit_findings`. My test has the same question, and it had passed twice, because the AI does not always write the same SQL.
+- **Fix:** the definitions now say it clearly: count from `audit_findings`, unless the user asks for all orders. The test now runs 3 times and saves every run. The results were 25, 25 and 25 of 25.
+- **Learned:** one perfect test run is not proof when the answers can change. A wrong number also looks as normal as a right one, so the SQL must always be visible.
