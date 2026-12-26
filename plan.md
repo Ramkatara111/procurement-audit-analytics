@@ -11,7 +11,7 @@ Status: `todo`, `in progress`, `done`. On 2026-12-26 I asked for phases 4 to 6 t
 | 5. Ask in English | done |
 | 6. AI audit note | done |
 | Online version | done |
-| Audit upgrade | in progress |
+| Audit upgrade | done, AI accuracy not measured again yet |
 
 ## Phase 1: Convert and load
 - [x] Check the MD5
@@ -74,5 +74,5 @@ Status: `todo`, `in progress`, `done`. On 2026-12-26 I asked for phases 4 to 6 t
 - [x] "Check first" tab in the app
 - [x] "Check first" page in the dashboard files
 - [x] Open the new page in Power BI, check it and take new screenshots
-- [ ] Copy the new tables to Neon, then push, then check the live app
+- [x] Copy the new tables to Neon, then push, then check the live app
 - [ ] Measure the accuracy again with rule 4 in the data (needs 50 Gemini calls)
