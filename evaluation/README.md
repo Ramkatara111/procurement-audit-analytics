@@ -6,6 +6,9 @@ and without the business definitions in [config/metrics.md](../config/metrics.md
 **Result:** 25 of 25 (100%) with the definitions, 18 of 25 (72%) without.
 One run on 2026-12-26 with `gemini-3.5-flash-lite`.
 
+This run was made before audit rule 4 was added. Today the answers to 17 and 18 are 12,163 and 7.24%,
+and the answer to 19 is also different.
+
 **How an answer is checked:** the result of the AI's SQL is compared with the result of a
 known correct query. The SQL text may differ. Numbers are compared to 1 decimal.
 

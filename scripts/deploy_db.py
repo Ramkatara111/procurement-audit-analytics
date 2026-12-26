@@ -1,4 +1,4 @@
-"""Copy the five tables the app needs to an online PostgreSQL database (Neon).
+"""Copy the tables the app needs to an online PostgreSQL database (Neon).
 
 You paste the online database's connection string in a small window. It is never saved.
 The raw data stays on this PC. Running it again replaces the online tables.
@@ -54,13 +54,13 @@ def copy_tables(source: dict, target: dict) -> None:
         dump_file.unlink(missing_ok=True)
 
 
-def create_reader(conn: psycopg.Connection) -> str:
-    """Create the read-only user online, with a new random password."""
-    password = secrets.token_urlsafe(24)
+def create_reader(conn: psycopg.Connection) -> str | None:
+    """Create the read-only user online. Returns its new password, or None if it already exists."""
+    password = None
     role = sql.Identifier(READER)
-    exists = conn.execute("SELECT 1 FROM pg_roles WHERE rolname = %s", (READER,)).fetchone()
-    conn.execute(sql.SQL(("ALTER" if exists else "CREATE") + " ROLE {} LOGIN PASSWORD {}")
-                 .format(role, sql.Literal(password)))
+    if not conn.execute("SELECT 1 FROM pg_roles WHERE rolname = %s", (READER,)).fetchone():
+        password = secrets.token_urlsafe(24)
+        conn.execute(sql.SQL("CREATE ROLE {} LOGIN PASSWORD {}").format(role, sql.Literal(password)))
     conn.execute(sql.SQL("ALTER ROLE {} SET default_transaction_read_only = on").format(role))
     conn.execute(sql.SQL("ALTER ROLE {} SET statement_timeout = '60s'").format(role))
     conn.execute((SQL_DIR / "05_reader_grants.sql").read_text(encoding="utf-8"))
@@ -97,19 +97,22 @@ def main() -> None:
         copy_tables(source, pg_env(user=user, password=password, **login))
         with psycopg.connect(user=user, password=password, connect_timeout=20, **login) as conn:
             reader_password = create_reader(conn)
+            found = count_rows(conn)
+            can_read = {t: conn.execute("SELECT has_table_privilege(%s, %s, 'SELECT')",
+                                        (READER, t)).fetchone()[0] for t in APPROVED_TABLES}
     except psycopg.Error as error:
         raise SystemExit(f"Database error: {error}")
     except subprocess.CalledProcessError:
         raise SystemExit("Copying failed, see the message above. The online tables were not changed.")
 
-    # Check as the read-only user, the same way the app will connect.
-    with psycopg.connect(user=READER, password=reader_password, connect_timeout=20, **login) as conn:
-        found = count_rows(conn)
     for table in APPROVED_TABLES:
-        result = "PASS" if found[table] == expected[table] else "FAIL"
+        result = "PASS" if found[table] == expected[table] and can_read[table] else "FAIL"
         print(f"  {result}  {table}: {found[table]:,} (expected {expected[table]:,})")
-    if found != expected:
-        raise SystemExit("The online data is not complete.")
+    if found != expected or not all(can_read.values()):
+        raise SystemExit("The online data is not complete, or the app cannot read it.")
+    if reader_password is None:
+        print("UPLOAD DONE. The app keeps its old settings, so there is nothing else to change.")
+        return
 
     values = {"DB_HOST": host, "DB_PORT": str(port), "DB_NAME": dbname, "DB_SSLMODE": login["sslmode"],
               "READER_USER": READER, "READER_PASSWORD": reader_password,

@@ -11,6 +11,7 @@ Status: `todo`, `in progress`, `done`. On 2026-12-26 I asked for phases 4 to 6 t
 | 5. Ask in English | done |
 | 6. AI audit note | done |
 | Online version | done |
+| Audit upgrade | in progress |
 
 ## Phase 1: Convert and load
 - [x] Check the MD5
@@ -66,3 +67,12 @@ Status: `todo`, `in progress`, `done`. On 2026-12-26 I asked for phases 4 to 6 t
 - [x] App tested in a clean copy with only the online settings
 - [x] Copy the tables to Neon
 - [x] Start the app on Streamlit Community Cloud and check it: https://procurement-audit.streamlit.app/
+
+## Audit upgrade
+- [x] Rule 4, ordered after the invoice: 2,381
+- [x] Ranked list of what to check first: 137 high, 4,499 medium, 7,527 low
+- [x] "Check first" tab in the app
+- [x] "Check first" page in the dashboard files
+- [ ] Open the new page in Power BI, check it and take new screenshots
+- [ ] Copy the new tables to Neon, then push, then check the live app
+- [ ] Measure the accuracy again with rule 4 in the data (needs 50 Gemini calls)

@@ -112,15 +112,24 @@ table fact_po_item
 
 		annotation UnderlyingDateTimeDataType = Date
 
+	column vendor_invoice_date
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: 51d41f7e-d0bf-446d-9cb6-b896c60c355b
+		summarizeBy: none
+		sourceColumn: vendor_invoice_date
+
+		annotation UnderlyingDateTimeDataType = Date
+
 	partition fact_po_item = m
 		mode: import
 		source =
 				let
 				    Source = PostgreSQL.Database(Server, Database, [CreateNavigationProperties = false]),
 				    Data = Source{[Schema = "public", Item = "fact_po_item"]}[Data],
-				    Columns = Table.SelectColumns(Data, {"po_item_id", "po_number", "vendor_id", "order_date", "company", "item_category", "spend_area", "status", "created_by", "goods_received_by", "goods_receipt_at_utc", "clear_invoice_at_utc", "last_price_change_at_utc"}),
-				    Dates = Table.TransformColumnTypes(Columns, {{"order_date", type date}, {"goods_receipt_at_utc", type date}, {"clear_invoice_at_utc", type date}, {"last_price_change_at_utc", type date}}),
-				    Renamed = Table.RenameColumns(Dates, {{"goods_receipt_at_utc", "goods_receipt_date"}, {"clear_invoice_at_utc", "payment_date"}, {"last_price_change_at_utc", "last_price_change_date"}})
+				    Columns = Table.SelectColumns(Data, {"po_item_id", "po_number", "vendor_id", "order_date", "company", "item_category", "spend_area", "status", "created_by", "goods_received_by", "goods_receipt_at_utc", "clear_invoice_at_utc", "last_price_change_at_utc", "vendor_invoice_at_utc"}),
+				    Dates = Table.TransformColumnTypes(Columns, {{"order_date", type date}, {"goods_receipt_at_utc", type date}, {"clear_invoice_at_utc", type date}, {"last_price_change_at_utc", type date}, {"vendor_invoice_at_utc", type date}}),
+				    Renamed = Table.RenameColumns(Dates, {{"goods_receipt_at_utc", "goods_receipt_date"}, {"clear_invoice_at_utc", "payment_date"}, {"last_price_change_at_utc", "last_price_change_date"}, {"vendor_invoice_at_utc", "vendor_invoice_date"}})
 				in
 				    Renamed
 

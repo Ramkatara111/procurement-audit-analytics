@@ -1,0 +1,74 @@
+table audit_priority
+	lineageTag: f9a33400-bfeb-477e-972f-6d8dc4915e03
+
+	/// Flagged items with high priority
+	measure 'High priority' = CALCULATE(COUNTROWS(audit_priority), audit_priority[priority] = "high")
+		formatString: #,0
+		lineageTag: ec0b2452-31cc-46f2-8b4e-3be7dab3d1ea
+
+	/// Flagged items with medium priority
+	measure 'Medium priority' = CALCULATE(COUNTROWS(audit_priority), audit_priority[priority] = "medium")
+		formatString: #,0
+		lineageTag: b47f097f-a88b-44ca-8bb9-355f1879629d
+
+	/// Flagged items with low priority
+	measure 'Low priority' = CALCULATE(COUNTROWS(audit_priority), audit_priority[priority] = "low")
+		formatString: #,0
+		lineageTag: d8c68911-b6bd-4889-a79e-6c26746fe1f8
+
+	column po_item_id
+		dataType: string
+		lineageTag: c0f60791-c37a-4a37-8c3c-69752ca287ff
+		summarizeBy: none
+		sourceColumn: po_item_id
+
+	column check_rank
+		dataType: int64
+		formatString: 0
+		lineageTag: f73a6ef3-a2d2-480b-aeb1-ad079ddcbd1d
+		summarizeBy: none
+		sourceColumn: check_rank
+
+	column priority
+		dataType: string
+		lineageTag: 48aaff59-8f22-4589-a278-b7ee074bb612
+		summarizeBy: none
+		sourceColumn: priority
+
+	column risk_score
+		dataType: int64
+		formatString: 0
+		lineageTag: 7f28a0a0-d28e-4e67-9dab-d050d7f57eed
+		summarizeBy: none
+		sourceColumn: risk_score
+
+	column reasons
+		dataType: string
+		lineageTag: 33d89d3e-4558-4e41-8334-304c986eb817
+		summarizeBy: none
+		sourceColumn: reasons
+
+	column days_paid_before_goods
+		dataType: int64
+		formatString: 0
+		lineageTag: 917c75d4-a9e5-413d-84db-ab2ceab8ab38
+		summarizeBy: none
+		sourceColumn: days_paid_before_goods
+
+	column days_ordered_after_invoice
+		dataType: int64
+		formatString: 0
+		lineageTag: 3f586ef8-1027-4cae-bdd0-62bba5afa0fc
+		summarizeBy: none
+		sourceColumn: days_ordered_after_invoice
+
+	partition audit_priority = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database(Server, Database, [CreateNavigationProperties = false]),
+				    Data = Source{[Schema = "public", Item = "audit_priority"]}[Data],
+				    Columns = Table.SelectColumns(Data, {"po_item_id", "check_rank", "priority", "risk_score", "reasons", "days_paid_before_goods", "days_ordered_after_invoice"})
+				in
+				    Columns
+

@@ -16,6 +16,10 @@ XES file -> CSV -> PostgreSQL (raw -> clean -> star schema -> audit findings) ->
 | Paid before goods arrived | 14 |
 | Price changed after ordering | 7,639 |
 | Same person ordered and received | 2,372 |
+| Ordered after the invoice | 2,381 |
+
+Together that is 12,163 different items. A simple point score ranks them, so an auditor can
+start with the **137 high priority** items ([how it works](explain.md)).
 
 | Questions in English (25 with known answers, one run) | Correct |
 |---|---|
@@ -27,6 +31,8 @@ See [all 25 questions, the results and why 7 were wrong](evaluation/README.md).
 A flag means "check this item", not "something is wrong". Money values are anonymised.
 
 ## Dashboard
+These screenshots show the first three rules, before the fourth rule and the "Check first" page were added.
+
 **Overview.** Order items with bad dates (266) are left out, so the total is 251,468.
 The screenshots use Indian number format: 2,51,468 is 251,468.
 

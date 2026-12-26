@@ -8,7 +8,7 @@ model Model
 
 annotation __PBI_TimeIntelligenceEnabled = 0
 
-annotation PBI_QueryOrder = ["dim_vendor","dim_user","dim_date","audit_findings","fact_po_item","Server","Database"]
+annotation PBI_QueryOrder = ["dim_vendor","dim_user","dim_date","audit_findings","audit_priority","fact_po_item","Server","Database"]
 
 annotation PBI_ProTooling = ["DevMode"]
 
@@ -16,6 +16,7 @@ ref table dim_vendor
 ref table dim_user
 ref table dim_date
 ref table audit_findings
+ref table audit_priority
 ref table fact_po_item
 
 ref cultureInfo en-US

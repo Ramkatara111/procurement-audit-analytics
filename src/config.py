@@ -45,7 +45,8 @@ def db_column(csv_column: str) -> str:
 
 
 # The app may read only these tables.
-APPROVED_TABLES = ["fact_po_item", "dim_vendor", "dim_user", "dim_date", "audit_findings"]
+APPROVED_TABLES = ["fact_po_item", "dim_vendor", "dim_user", "dim_date", "audit_findings",
+                   "audit_priority"]
 
 
 def connect(reader: bool = False) -> psycopg.Connection:

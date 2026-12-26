@@ -198,6 +198,20 @@ Each entry: the options, what we chose, why, and the downside.
 
 ### 31. Neon and Streamlit Community Cloud
 - **Options:** run the app only on my PC; put the whole project on a cloud server; free hosting for the app and a small online database.
-- **Chose:** the app on Streamlit Community Cloud and only the five tables it needs (about 88 MB) on Neon, which is PostgreSQL.
+- **Chose:** the app on Streamlit Community Cloud and only the six tables it needs (about 88 MB) on Neon, which is PostgreSQL.
 - **Why:** both are free, and the same SQL works because it is still PostgreSQL. The app logs in online as the read-only user, never as the owner.
 - **Downside:** the database sleeps when nobody uses it, so the first visit is slow. The online data changes only when I run `scripts/deploy_db.py` again. All visitors share one free Gemini limit.
+
+## Audit upgrade
+
+### 32. The date on the vendor's invoice for rule 4
+- **Options:** the day we received the invoice; the date on the vendor's invoice.
+- **Chose:** the date on the vendor's invoice.
+- **Why:** it shows when the vendor already asked for money. By the day of receipt, no order in the data was late, so that rule would find nothing.
+- **Downside:** the vendor writes this date, so it can be wrong. Earlier we rejected items because of impossible vendor dates.
+
+### 33. A simple point score to rank the findings
+- **Options:** no ranking; points for each rule; machine learning.
+- **Chose:** points, all in one SQL file.
+- **Why:** 12,163 items are too many to check. Everybody can see why an item is at the top. Machine learning needs known bad orders, and the data has none.
+- **Downside:** the points are my own judgement. A real audit team should set them.

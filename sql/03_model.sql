@@ -64,6 +64,10 @@ CREATE TABLE IF NOT EXISTS fact_po_item (
     last_price_change_at_utc  TIMESTAMP
 );
 
+-- Added later for rule 4. ALTER also works on a table that already exists.
+-- It is the date on the vendor's invoice, not the day we received it.
+ALTER TABLE fact_po_item ADD COLUMN IF NOT EXISTS vendor_invoice_at_utc TIMESTAMP;
+
 TRUNCATE fact_po_item, dim_vendor, dim_user, dim_date;
 
 INSERT INTO dim_vendor
@@ -116,6 +120,7 @@ WITH item AS (
            min(event_time_utc) FILTER (WHERE activity = 'Record Goods Receipt')       AS goods_receipt_at_utc,
            min(event_time_utc) FILTER (WHERE activity = 'Record Invoice Receipt')     AS invoice_receipt_at_utc,
            min(event_time_utc) FILTER (WHERE activity = 'Clear Invoice')              AS clear_invoice_at_utc,
+           min(event_time_utc) FILTER (WHERE activity = 'Vendor creates invoice')     AS vendor_invoice_at_utc,
            max(event_time_utc) FILTER (WHERE activity = 'Change Price')               AS last_price_change_at_utc,
 
            (array_agg(user_id ORDER BY event_index) FILTER (WHERE activity = 'Create Purchase Order Item'))[1] AS created_by,
@@ -134,7 +139,7 @@ INSERT INTO fact_po_item (
     cancel_count, price_change_count, created_at_utc, created_by,
     goods_receipt_at_utc, goods_received_by, invoice_receipt_at_utc,
     invoice_received_by, clear_invoice_at_utc, invoice_cleared_by,
-    last_price_change_at_utc)
+    last_price_change_at_utc, vendor_invoice_at_utc)
 SELECT po_item_id, po_number, item_number, vendor_id, created_at_utc::date, company,
        document_type, item_type, item_category, spend_classification, spend_area,
        sub_spend_area,
@@ -153,5 +158,5 @@ SELECT po_item_id, po_number, item_number, vendor_id, created_at_utc::date, comp
        cancel_count, price_change_count, created_at_utc, created_by,
        goods_receipt_at_utc, goods_received_by, invoice_receipt_at_utc,
        invoice_received_by, clear_invoice_at_utc, invoice_cleared_by,
-       last_price_change_at_utc
+       last_price_change_at_utc, vendor_invoice_at_utc
 FROM item;

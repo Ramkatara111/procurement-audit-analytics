@@ -26,7 +26,7 @@ table audit_findings
 				    Source = PostgreSQL.Database(Server, Database, [CreateNavigationProperties = false]),
 				    Data = Source{[Schema = "public", Item = "audit_findings"]}[Data],
 				    Columns = Table.SelectColumns(Data, {"rule_name", "po_item_id"}),
-				    Labelled = Table.AddColumn(Columns, "rule", each if [rule_name] = "rule_1_paid_before_goods" then "Paid before goods arrived" else if [rule_name] = "rule_2_price_changed" then "Price changed after ordering" else if [rule_name] = "rule_3_same_person" then "Same person ordered and received" else [rule_name], type text)
+				    Labelled = Table.AddColumn(Columns, "rule", each if [rule_name] = "rule_1_paid_before_goods" then "Paid before goods arrived" else if [rule_name] = "rule_2_price_changed" then "Price changed after ordering" else if [rule_name] = "rule_3_same_person" then "Same person ordered and received" else if [rule_name] = "rule_4_ordered_after_invoice" then "Ordered after the invoice" else [rule_name], type text)
 				in
 				    Labelled
 

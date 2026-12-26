@@ -305,7 +305,7 @@ items I do not, so I report that they were not checked."
 
 ## Phase 4: Audit rules and dashboard
 
-Each rule is one short `SELECT` in `sql/rules/`. `src/audit.py` runs all three and
+Each rule is one short `SELECT` in `sql/rules/`. `src/audit.py` runs all four and
 saves the result in `audit_findings`: one row per rule and order item.
 
 | Rule | Condition | Flagged | Share of 167,887 simple items |
@@ -313,8 +313,10 @@ saves the result in `audit_findings`: one row per rule and order item.
 | 1. Paid before goods arrived | payment date < goods receipt date | 14 | 0.01% |
 | 2. Price changed after ordering | last price change > order time | 7,639 | 4.55% |
 | 3. Same person ordered and received | same user, and the user is human | 2,372 | 1.41% |
+| 4. Ordered after the invoice | order date > date on the vendor's invoice | 2,381 | 1.42% |
 
-Together that is 9,931 different order items (5.92%). 94 of them break two rules.
+Together that is 12,163 different order items (7.24%). 242 of them break more than one rule.
+(Before rule 4 was added it was 9,931 items, 5.92%.)
 
 **Rule 1.** `::date` removes the time, so the same day is not a violation. In the 14
 cases the payment came 31 days early in the middle case (the median), and 162 days at most.
@@ -328,8 +330,27 @@ minute as the order. They are not flagged, because "after" cannot be proven.
 batch user both created and received. Only 36 people are behind the 2,372 findings,
 and 5 of them make up 1,953 (82%).
 
+**Rule 4.** The date is the one on the vendor's invoice ("Vendor creates invoice"), not the day
+the invoice arrived. Every simple item has it. Half of the 2,381 orders came 15 days or more
+after the invoice, and the longest gap is 269 days. One vendor, `vendorID_0550`, has 1,139 of them (48%).
+
+**What to check first.** 12,163 items are too many to check one by one, so
+`sql/04_audit_priority.sql` gives points and ranks them:
+
+| Reason | Points |
+|---|---|
+| Paid before goods arrived | 3 |
+| Ordered after the invoice | 2 |
+| Same person ordered and received | 2 |
+| Price changed after ordering | 1 |
+| Each gap of more than 30 days (rules 1 and 4) | 1 extra |
+
+4 points or more is high (137 items), 2 or 3 is medium (4,499), 1 is low (7,527).
+Items with the same score are ranked by the longest gap in days.
+
 **The dashboard** is in `dashboard/`. It is saved as text files (a Power BI project), so
-git can show every change. Page 1 is the overview, page 2 the flagged items in detail.
+git can show every change. Page 1 is the overview, page 2 the
+ranked "Check first" list, page 3 the flagged items in detail.
 
 ### Interview questions
 
@@ -342,6 +363,19 @@ office may have one person for both jobs. An auditor must check the documents."
 five users make up 82 percent of them. That is a segregation of duties question, and an
 auditor can check five users much faster than two thousand orders."
 
+**How did you choose the points?**
+"It is my own judgement, not a standard. Money that left before the goods arrived is the
+most serious, so it gets 3. A price change is often normal, so it gets 1. All points are in one
+SQL file, so an audit team can change them."
+
+**Why not use machine learning for the ranking?**
+"The data does not say which orders were really a problem, so a model has nothing to learn
+from. With points, I can explain every rank."
+
+**Does "ordered after the invoice" mean fraud?**
+"No. Often somebody bought first and did the paperwork later. But then the
+order was not in the system when the vendor sent the invoice, so it is worth a check."
+
 **What is segregation of duties?**
 "One person should not control a whole process. If the same person orders and confirms
 the delivery, they could confirm goods that never arrived."
@@ -352,7 +386,7 @@ match, the invoice is normally held until the goods are recorded, so few cases i
 would expect."
 
 **Why do you count distinct order items for the flag rate?**
-"Because 94 items break two rules. Adding the three numbers would count them twice."
+"Because 242 items break more than one rule. Adding the four numbers would count them twice."
 
 ## Phase 5: Ask in English
 
@@ -366,7 +400,7 @@ database. The app always shows the SQL.
 | Protection | How |
 |---|---|
 | Read only | The database user `procurement_reader` only has `SELECT` rights |
-| Approved tables only | It has rights on 5 tables, and `EXPLAIN` lists the tables before the query runs |
+| Approved tables only | It has rights on 6 tables, and `EXPLAIN` lists the tables before the query runs |
 | One statement | Must start with `SELECT` or `WITH`, and `;` is not allowed |
 | Row limit | At most 200 rows |
 | Timeout | 10 seconds |
@@ -388,7 +422,7 @@ items (3.95% and not 5.92%), and gave an item number as the "most ordered produc
 ### Interview questions
 
 **How do you stop the LLM from damaging the database?**
-"I do not trust the LLM. The database user can only read five tables, so even a bad query
+"I do not trust the LLM. The database user can only read six tables, so even a bad query
 cannot change anything. My checks in Python are a second layer on top of that."
 
 **Why not let the LLM answer directly?**
@@ -440,7 +474,7 @@ Going online needs two places: one for the database and one for the app.
 | Database | Neon (free PostgreSQL) | Render's free database expires after 30 days |
 | App | Streamlit Community Cloud (free) | Render needs more setup; Vercel is mainly for JavaScript websites |
 
-Only the five tables the app needs (about 88 MB) go online. The raw data stays on my PC.
+Only the six tables the app needs (about 88 MB) go online. The raw data stays on my PC.
 [plan.md](plan.md) shows which online steps are done.
 
 ### Interview questions

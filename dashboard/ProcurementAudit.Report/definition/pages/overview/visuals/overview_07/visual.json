@@ -213,7 +213,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Flagged items by rule (an item can break two rules)'"
+                  "Value": "'Flagged items by rule (an item can break more than one)'"
                 }
               }
             },

@@ -20,8 +20,15 @@ Results are in `audit_findings`, one row per rule and order item. Rules run only
 - `rule_1_paid_before_goods`: paid on an earlier day than the goods receipt
 - `rule_2_price_changed`: price changed after the order was created
 - `rule_3_same_person`: the same human ordered and received
-- **flagged item**: an item with at least one row in `audit_findings`. Count `DISTINCT po_item_id`, because one item can break two rules.
+- `rule_4_ordered_after_invoice`: the order was created on a later day than the date on the vendor's invoice
+- **flagged item**: an item with at least one row in `audit_findings`. Count `DISTINCT po_item_id`, because one item can break more than one rule.
 - **flag rate**: flagged items divided by all `simple` items, in percent.
+
+## What to check first
+Results are in `audit_priority`, one row per flagged item.
+- **priority**: `high` (risk_score 4 or more), `medium` (2 or 3), `low` (1).
+- **check first**: order by `check_rank`. 1 comes first, and equal items share a rank.
+- **risk_score**: points for the broken rules. It is not a probability of fraud.
 
 ## Calculations
 - **days between two events**: subtract dates, for example `clear_invoice_at_utc::date - goods_receipt_at_utc::date`.

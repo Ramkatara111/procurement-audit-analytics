@@ -27,7 +27,7 @@ py -3.14 -m venv .venv
 .\.venv\Scripts\python.exe -m pytest                 # tests
 .\.venv\Scripts\python.exe scripts\run_sql.py sql\rules\rule_1_paid_before_goods.sql   # try a query, read-only
 .\.venv\Scripts\python.exe scripts\setup_reader.py   # once: read-only user for app and Power BI
-.\.venv\Scripts\python.exe scripts\deploy_db.py       # copy the 5 app tables to the online database (Neon)
+.\.venv\Scripts\python.exe scripts\deploy_db.py       # copy the 6 app tables to the online database (Neon)
 .\.venv\Scripts\python.exe -m streamlit run app.py --server.address localhost    # the app
 .\.venv\Scripts\python.exe -m evaluation.run_evaluation # 50 Gemini calls, free limit, 4 minutes: ask first
 ```
@@ -36,6 +36,7 @@ py -3.14 -m venv .venv
 - The owner wants finished work, not exercises (changed 2026-12-26). Do the work, explain it
   in `explain.md`, and ask only for passwords, keys or steps that only they can do.
 - After each phase: tests pass, update all five documents, commit.
+- A push updates the live app. If it needs a new table or column, run `deploy_db.py` first.
 - One command (`run.py`) must run phases 1 to 4.
 - Never invent results. Show real output.
 - Never commit `.env`, passwords, API keys or `data/`.
@@ -47,6 +48,7 @@ py -3.14 -m venv .venv
 - "open" means not paid in this data, never "unpaid debt" or "late".
 
 - `audit_findings`: one row per rule and flagged item. Rules are in `sql/rules/`.
+- `audit_priority`: one row per flagged item, ranked. Points are only in `sql/04_audit_priority.sql`.
 - LLM code only in `src/llm.py`. Business words only in `config/metrics.md`.
 - `dashboard/`: Power BI project (PBIP), text files.
 

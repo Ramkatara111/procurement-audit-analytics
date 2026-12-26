@@ -14,3 +14,7 @@ relationship rel_4
 	fromColumn: audit_findings.po_item_id
 	toColumn: fact_po_item.po_item_id
 
+relationship rel_5
+	fromColumn: audit_priority.po_item_id
+	toColumn: fact_po_item.po_item_id
+

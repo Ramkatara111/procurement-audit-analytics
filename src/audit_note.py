@@ -15,6 +15,7 @@ RULE_TEXT = {
     "rule_1_paid_before_goods": "The invoice was paid on an earlier day than the goods receipt.",
     "rule_2_price_changed": "The price was changed after the order was created.",
     "rule_3_same_person": "The same person created the order and recorded the goods receipt.",
+    "rule_4_ordered_after_invoice": "The order was created on a later day than the date on the vendor's invoice.",
 }
 
 INSTRUCTIONS = """You write a short audit note about one purchase order item.
@@ -46,6 +47,7 @@ def get_facts(po_item_id: str) -> dict | None:
             SELECT f.po_item_id, f.vendor_id, f.item_category,
                    f.created_at_utc::date          AS order_date,
                    f.created_by                    AS ordered_by,
+                   f.vendor_invoice_at_utc::date   AS vendor_invoice_date,
                    f.goods_receipt_at_utc::date    AS goods_receipt_date,
                    f.goods_received_by,
                    f.invoice_receipt_at_utc::date  AS invoice_receipt_date,
@@ -55,6 +57,9 @@ def get_facts(po_item_id: str) -> dict | None:
                    CASE WHEN f.clear_invoice_at_utc::date < f.goods_receipt_at_utc::date
                         THEN f.goods_receipt_at_utc::date - f.clear_invoice_at_utc::date
                    END AS days_paid_before_goods,
+                   CASE WHEN f.created_at_utc::date > f.vendor_invoice_at_utc::date
+                        THEN f.created_at_utc::date - f.vendor_invoice_at_utc::date
+                   END AS days_ordered_after_invoice,
                    array_agg(a.rule_name ORDER BY a.rule_name) AS rules
             FROM fact_po_item f
             JOIN audit_findings a USING (po_item_id)
