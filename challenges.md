@@ -31,3 +31,11 @@ No real problem came up in this phase, so there is nothing to record.
 - **Cause:** one setting had a value that does not exist: `powerBIDataSource_V3`. The right value is `powerBI_V3`. The report files had been checked against Microsoft's schemas, but the data model files could not be checked outside Power BI.
 - **Fix:** corrected the value. The dashboard then opened, loaded the data, and its numbers matched the database.
 - **Learned:** a file is only proven when the real program opens it. The error message gave the exact file and line, so read it first.
+
+## dbt
+
+### 4. The pipeline looked frozen
+- **Problem:** the first run with dbt showed one line and then nothing, so it seemed to be stuck.
+- **Cause:** dbt runs in quiet mode, and the full data takes about 2 minutes. The database and dbt's own files showed that it was working, and it finished normally.
+- **Fix:** the script now says that dbt is working and how long it takes.
+- **Learned:** a slow step must say that it is slow. It is the same lesson as the password prompt.

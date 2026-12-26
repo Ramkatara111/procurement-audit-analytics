@@ -21,6 +21,7 @@ def build(schema: str) -> str:
     load_dotenv(ROOT / ".env")
     os.environ["DBT_RAW_SCHEMA"] = schema
     os.environ["DBT_BUILD_SCHEMA"] = f"{schema}_dbt"
+    print("  dbt is working. The full data takes about 2 minutes, please wait...", flush=True)
     run = dbtRunner().invoke(["--quiet", "build", "--project-dir", str(DBT_DIR),
                               "--profiles-dir", str(DBT_DIR)])
     if run.exception:
