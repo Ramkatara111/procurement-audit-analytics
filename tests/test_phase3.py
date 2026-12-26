@@ -1,11 +1,9 @@
 """Phase 3 tests: status rules, one row per item, dimensions."""
 from datetime import date, datetime
 
-import psycopg
 import pytest
 
-from src.clean import clean
-from src.model import build_model
+from src.transform import transform
 
 CREATE = "Create Purchase Order Item"
 GOODS = "Record Goods Receipt"
@@ -28,39 +26,39 @@ def item(raw):
     return add
 
 
-def build(conn):
-    clean(conn)
-    build_model(conn)
-
-
-@pytest.mark.parametrize("activities, category, expected", [
-    (SIMPLE, "3-way match, invoice before GR", "simple"),
-    (SIMPLE, "3-way match, invoice after GR", "simple"),
-    (SIMPLE + ["Change Price"], "3-way match, invoice before GR", "simple"),
-    (SIMPLE, "2-way match", "out_of_scope"),
-    (SIMPLE, "Consignment", "out_of_scope"),
+CASES = {
+    "all four steps": (SIMPLE, "3-way match, invoice before GR", "simple"),
+    "other 3-way match": (SIMPLE, "3-way match, invoice after GR", "simple"),
+    "price changed": (SIMPLE + ["Change Price"], "3-way match, invoice before GR", "simple"),
+    "2-way match": (SIMPLE, "2-way match", "out_of_scope"),
+    "consignment": (SIMPLE, "Consignment", "out_of_scope"),
     # First status that fits: out_of_scope wins over open.
-    ([CREATE], "Consignment", "out_of_scope"),
-    ([CREATE, GOODS, INVOICE], "3-way match, invoice before GR", "open"),
+    "consignment, not paid": ([CREATE], "Consignment", "out_of_scope"),
+    "not paid": ([CREATE, GOODS, INVOICE], "3-way match, invoice before GR", "open"),
     # Open wins over complex.
-    ([CREATE, GOODS, GOODS], "3-way match, invoice before GR", "open"),
-    ([CREATE, GOODS, GOODS, INVOICE, CLEAR], "3-way match, invoice before GR", "complex"),
-    ([CREATE, INVOICE, CLEAR], "3-way match, invoice before GR", "complex"),
-    (SIMPLE + [CLEAR], "3-way match, invoice before GR", "complex"),
-    (SIMPLE + ["Cancel Goods Receipt"], "3-way match, invoice before GR", "complex"),
-    (SIMPLE + ["Cancel Invoice Receipt"], "3-way match, invoice before GR", "complex"),
-    (SIMPLE + ["Cancel Subsequent Invoice"], "3-way match, invoice before GR", "complex"),
-])
-def test_status(item, test_conn, activities, category, expected):
-    item("a", activities, category)
-    build(test_conn)
-    assert test_conn.execute("SELECT status FROM fact_po_item").fetchall() == [(expected,)]
+    "not paid, two deliveries": ([CREATE, GOODS, GOODS], "3-way match, invoice before GR", "open"),
+    "two deliveries": ([CREATE, GOODS, GOODS, INVOICE, CLEAR], "3-way match, invoice before GR", "complex"),
+    "no delivery": ([CREATE, INVOICE, CLEAR], "3-way match, invoice before GR", "complex"),
+    "paid twice": (SIMPLE + [CLEAR], "3-way match, invoice before GR", "complex"),
+    "delivery cancelled": (SIMPLE + ["Cancel Goods Receipt"], "3-way match, invoice before GR", "complex"),
+    "invoice cancelled": (SIMPLE + ["Cancel Invoice Receipt"], "3-way match, invoice before GR", "complex"),
+    "later invoice cancelled": (SIMPLE + ["Cancel Subsequent Invoice"], "3-way match, invoice before GR", "complex"),
+}
+
+
+def test_status(item, test_conn):
+    """All cases in one dbt run, because starting dbt takes a few seconds."""
+    for name, (activities, category, _) in CASES.items():
+        item(name, activities, category)
+    transform(test_conn)
+    assert dict(test_conn.execute("SELECT po_item_id, status FROM fact_po_item").fetchall()) == {
+        name: expected for name, (_, _, expected) in CASES.items()}
 
 
 def test_many_events_become_one_correct_row(item, test_conn):
     item("a", [CREATE, "Change Price", GOODS, INVOICE, "Change Price", CLEAR],
          users=["user_001", "user_009", "batch_00", "user_002", "user_009", "user_003"])
-    build(test_conn)
+    transform(test_conn)
     row = test_conn.execute("""
         SELECT order_date, created_by, goods_received_by, invoice_cleared_by,
                goods_receipt_at_utc, clear_invoice_at_utc, last_price_change_at_utc,
@@ -73,7 +71,7 @@ def test_many_events_become_one_correct_row(item, test_conn):
 
 def test_dimensions(item, test_conn):
     item("a", SIMPLE, users=["user_001", "batch_00", "NONE", "user_001"])
-    build(test_conn)
+    transform(test_conn)
     assert dict(test_conn.execute("SELECT * FROM dim_user").fetchall()) == {
         "user_001": "human", "batch_00": "batch", "NONE": "none"}
     # 2018 and 2019, every day.
@@ -85,22 +83,27 @@ def test_dimensions(item, test_conn):
 
 
 def test_unknown_category_stops_the_build(item, test_conn):
-    item("a", SIMPLE, category="4-way match")
-    with pytest.raises(psycopg.errors.CheckViolation):
-        build(test_conn)
+    item("a", SIMPLE)
+    transform(test_conn)
+    item("b", SIMPLE, category="4-way match")
+    with pytest.raises(ValueError, match="accepted_values_fact_po_item_item_category"):
+        transform(test_conn)
+    # The old tables are still there, without the new item.
+    assert test_conn.execute("SELECT po_item_id FROM fact_po_item").fetchall() == [("a",)]
 
 
 def test_building_twice_gives_the_same_result(item, test_conn):
     item("a", SIMPLE)
     item("b", [CREATE])
-    build(test_conn)
+    transform(test_conn)
     first = test_conn.execute("SELECT * FROM fact_po_item ORDER BY 1").fetchall()
-    build_model(test_conn)
+    transform(test_conn)
     assert test_conn.execute("SELECT * FROM fact_po_item ORDER BY 1").fetchall() == first
 
 
 def test_rejected_items_are_part_of_the_total(item, raw, test_conn, capsys):
     item("a", SIMPLE)
     raw("old", "1948-01-26T22:59:00.000Z")
-    build(test_conn)
-    assert "PASS  statuses + rejected = all order items: 2 (expected 2)" in capsys.readouterr().out
+    transform(test_conn)   # includes the dbt test every_item_and_event_is_counted
+    output = capsys.readouterr().out.split()
+    assert output[output.index("simple") + 1] == "1" and output[output.index("(rejected)") + 1] == "1"

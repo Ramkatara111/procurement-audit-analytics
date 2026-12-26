@@ -8,6 +8,17 @@ from src import config
 from src.config import CSV_COLUMNS, SQL_DIR, db_column
 
 
+# Another name lets two test runs work at the same time.
+SCHEMA = os.getenv("TEST_SCHEMA", "test_pipeline")
+
+
+@pytest.fixture(scope="session", autouse=True)
+def dbt_files(tmp_path_factory):
+    """dbt writes its working files to a temporary folder during tests."""
+    os.environ["DBT_TARGET_PATH"] = str(tmp_path_factory.mktemp("dbt"))
+    os.environ["DBT_LOG_PATH"] = os.environ["DBT_TARGET_PATH"]
+
+
 @pytest.fixture
 def test_conn():
     """A connection that works in a temporary schema, never on the real tables."""
@@ -16,11 +27,12 @@ def test_conn():
         pytest.skip("no database login: run scripts/setup_db.py")
     with config.connect() as conn:
         conn.autocommit = True
-        conn.execute("DROP SCHEMA IF EXISTS test_pipeline CASCADE")
-        conn.execute("CREATE SCHEMA test_pipeline")
-        conn.execute("SET search_path TO test_pipeline")
+        drop = f"DROP SCHEMA IF EXISTS {SCHEMA}, {SCHEMA}_dbt CASCADE"
+        conn.execute(drop)
+        conn.execute(f"CREATE SCHEMA {SCHEMA}")
+        conn.execute(f"SET search_path TO {SCHEMA}")
         yield conn
-        conn.execute("DROP SCHEMA test_pipeline CASCADE")
+        conn.execute(drop)
 
 
 @pytest.fixture
@@ -39,6 +51,9 @@ def raw(test_conn):
             row = {db_column(c): "x" for c in CSV_COLUMNS} | {
                 "case_concept_name": item_id, "case_item": "00001",
                 "case_gr_based_inv_verif": "false", "case_goods_receipt": "true",
+                "case_item_category": "3-way match, invoice before GR",
+                "event_concept_name": "Create Purchase Order Item",
+                "event_user": "user_001", "event_org_resource": "user_001",
                 "event_index": index, "event_cumulative_net_worth_eur": "298.0",
             } | changes | event
             test_conn.execute(

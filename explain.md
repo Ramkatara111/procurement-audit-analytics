@@ -149,7 +149,7 @@ raw_events -> find bad order items -> rejected_events (original text + reason)
                                    -> clean_events    (correct types)
 ```
 
-`sql/02_clean.sql` does the work and `src/clean.py` runs it and checks the result.
+The dbt models in `dbt/models/staging/` do the work, and dbt tests check the result (see "dbt" below).
 `raw_events` is only read, never changed.
 
 | Table | Order items | Events |
@@ -225,7 +225,8 @@ dim_date --- fact_po_item --- dim_user
 ```
 
 This is a **star schema**: one fact table in the middle and small tables around it
-that describe who and when. `sql/03_model.sql` builds it, `src/model.py` checks it.
+that describe who and when. The dbt models in
+`dbt/models/marts/` build it.
 
 | Table | One row is | Rows |
 |---|---|---|
@@ -529,3 +530,57 @@ are only in `.env` and in the hosting settings, never in git."
 **Does a red badge stop the live app from updating?**
 "No. Streamlit updates on every push, even if a test fails. In a real team I would only
 allow changes into the main branch after the tests pass."
+
+## dbt: phases 2 and 3
+
+dbt is a tool for SQL steps. I write one `SELECT` per table, and dbt creates the tables in the
+right order and tests them.
+
+```
+raw_events -> bad_items -> rejected_events
+                        -> clean_events -> dim_vendor, dim_user -> tests -> moved into place
+                                        -> fact_po_item
+              dim_date
+```
+
+| Where | What |
+|---|---|
+| `dbt/models/staging/` | cleaning: `bad_items`, `rejected_events`, `clean_events` |
+| `dbt/models/marts/` | star schema: `fact_po_item` and the 3 dimensions |
+| `.yml` files next to them | descriptions and simple tests |
+| `dbt/tests/` | 5 tests written as SQL: a test fails if it returns any row |
+| `src/transform.py` | starts dbt, then moves the tables into place |
+
+**`ref()` and `source()`.** Instead of a table name I write `{{ ref('clean_events') }}`. From
+this dbt knows which table must be built first. `source()` is for tables that dbt did not
+make, here only `raw_events`.
+
+**All or nothing.** dbt replaces tables one by one, so a failed test could leave a mix of new
+and old tables. That is why dbt builds in its own schema, `public_dbt`. Only if all 54 tests
+pass, one transaction moves the tables to `public`. If a test fails, the old tables stay.
+
+**Proof that nothing changed.** I built the tables with dbt next to the old ones and compared
+every row in both directions with `EXCEPT ALL`. All 6 tables had 0 differences.
+
+### Interview questions
+
+**What is dbt, and why did you use it?**
+"It organises SQL steps. Each table is one SELECT, dbt works out the order, and tests sit next
+to the tables. My first version was SQL files started by Python. It worked, but I had to
+manage the order and the checks myself."
+
+**Which dbt tests do you have?**
+"The four built-in ones: `unique`, `not_null`, `accepted_values` and `relationships`. And five
+of my own, for example that clean plus rejected must equal raw."
+
+**How did you move to dbt without breaking anything?**
+"On a separate branch. I built the new tables next to the old ones and compared every row.
+There were zero differences, so the audit results stay the same."
+
+**What happens if a dbt test fails?**
+"The run stops and the old tables stay. I tested it: I removed one event on purpose, and the
+test that counts all events failed."
+
+**Does dbt load the data?**
+"No. dbt only transforms data that is already in the database. Python loads the raw data, and
+the audit rules are still plain SQL files."

@@ -1,0 +1,59 @@
+models:
+  - name: dim_vendor
+    description: One row per vendor.
+    columns:
+      - {name: vendor_id, data_tests: [unique, not_null]}
+      - {name: vendor_name, data_tests: [not_null]}
+  - name: dim_user
+    description: One row per user, with the type of user.
+    columns:
+      - {name: user_id, data_tests: [unique, not_null]}
+      - name: user_type
+        data_tests:
+          - not_null
+          - accepted_values: {arguments: {values: [human, batch, none]}}
+  - name: dim_date
+    description: One row per day.
+    columns:
+      - {name: date_day, data_tests: [unique, not_null]}
+  - name: fact_po_item
+    description: One row per order item, with one status.
+    columns:
+      - {name: po_item_id, data_tests: [unique, not_null]}
+      - name: status
+        data_tests:
+          - not_null
+          - accepted_values: {arguments: {values: [out_of_scope, open, simple, complex]}}
+      - name: item_category   # a new, unknown category must stop the run, not slip into a wrong status
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['3-way match, invoice before GR', '3-way match, invoice after GR', '2-way match', 'Consignment']
+      - name: vendor_id
+        data_tests:
+          - not_null
+          - relationships: {arguments: {to: ref('dim_vendor'), field: vendor_id}}
+      - name: order_date
+        data_tests:
+          - not_null
+          - relationships: {arguments: {to: ref('dim_date'), field: date_day}}
+      - name: created_by
+        data_tests:
+          - not_null
+          - relationships: {arguments: {to: ref('dim_user'), field: user_id}}
+      - name: goods_received_by
+        data_tests:
+          - relationships: {arguments: {to: ref('dim_user'), field: user_id}}
+      - name: invoice_received_by
+        data_tests:
+          - relationships: {arguments: {to: ref('dim_user'), field: user_id}}
+      - name: invoice_cleared_by
+        data_tests:
+          - relationships: {arguments: {to: ref('dim_user'), field: user_id}}
+      - {name: po_number, data_tests: [not_null]}
+      - {name: item_number, data_tests: [not_null]}
+      - {name: company, data_tests: [not_null]}
+      - {name: document_type, data_tests: [not_null]}
+      - {name: item_type, data_tests: [not_null]}
+      - {name: net_worth_eur, data_tests: [not_null]}
+      - {name: created_at_utc, data_tests: [not_null]}

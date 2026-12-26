@@ -13,13 +13,13 @@ rules, show them in Power BI, and answer questions asked in English.
 - [challenges.md](challenges.md): real problems only, never invented
 
 ## Stack
-Python 3.14, PostgreSQL 18, plain SQL files, Power BI, Streamlit, one LLM API.
+Python 3.14, PostgreSQL 18, dbt (phases 2 and 3), plain SQL files (phase 4), Power BI, Streamlit, one LLM API.
 Do not add Airflow, Kafka, Spark, RAG or agents. Do not use pm4py.
 
 ## Commands (PowerShell, from this folder)
 ```powershell
 py -3.14 -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m pip install -r requirements-pipeline.txt
 .\.venv\Scripts\python.exe scripts\setup_db.py       # once: creates database and .env
 .\.venv\Scripts\python.exe run.py --sample 1000      # quick test, no load
 .\.venv\Scripts\python.exe run.py                    # full pipeline
@@ -44,6 +44,8 @@ py -3.14 -m venv .venv
 - The folder path contains spaces: quote all paths.
 
 ## Tables
+- dbt project in `dbt/`, started by `src/transform.py`: builds and tests in schema `public_dbt`, then moves the tables to `public`.
+- `requirements.txt` is for the live app. `requirements-pipeline.txt` adds dbt.
 - `raw_events`: source as text. `clean_events`: correct types. `rejected_events`: bad items with a reason.
 - `fact_po_item`: one row per order item, with `status`. `dim_vendor`, `dim_user`, `dim_date`.
 - "open" means not paid in this data, never "unpaid debt" or "late".

@@ -9,9 +9,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from src.audit import run_audit  # noqa: E402
-from src.clean import clean  # noqa: E402
 from src.config import CSV_COLUMNS, SQL_DIR, connect, db_column  # noqa: E402
-from src.model import build_model  # noqa: E402
+from src.transform import transform  # noqa: E402
 
 ORDERS = 5_000
 COLUMNS = [db_column(c) for c in CSV_COLUMNS]
@@ -66,8 +65,7 @@ def main() -> None:
                 for n in range(1, ORDERS + 1):
                     for event in make_order(n):
                         copy.write_row([event[c] for c in COLUMNS])
-        clean(conn)
-        build_model(conn)
+        transform(conn)
         run_audit(conn)
 
 

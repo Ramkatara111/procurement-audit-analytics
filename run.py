@@ -1,7 +1,7 @@
 """Run the whole pipeline with one command.
 
     .venv\\Scripts\\python.exe run.py                  full run
-    .venv\\Scripts\\python.exe run.py --from-phase 3   start at phase 3, reuse earlier results
+    .venv\\Scripts\\python.exe run.py --from-phase 2   start at phase 2, reuse earlier results
     .venv\\Scripts\\python.exe run.py --sample 1000    convert only 1,000 order items, no load
 """
 import argparse
@@ -9,10 +9,9 @@ import time
 
 from src import config
 from src.audit import run_audit
-from src.clean import clean
 from src.convert_xes import check_md5, convert
 from src.load_raw import load
-from src.model import build_model
+from src.transform import transform
 
 START = time.time()
 
@@ -33,16 +32,10 @@ def phase_1(conn) -> None:
     log("Phase 1 done")
 
 
-def phase_2(conn) -> None:
-    log("Phase 2: cleaning")
-    clean(conn)
-    log("Phase 2 done")
-
-
-def phase_3(conn) -> None:
-    log("Phase 3: building the model")
-    build_model(conn)
-    log("Phase 3 done")
+def phases_2_and_3(conn) -> None:
+    log("Phases 2 and 3: cleaning and star schema with dbt")
+    transform(conn)
+    log("Phases 2 and 3 done")
 
 
 def phase_4(conn) -> None:
@@ -51,7 +44,7 @@ def phase_4(conn) -> None:
     log(f"Phase 4 not finished: {len(todo)} rules to write" if todo else "Phase 4 done")
 
 
-PHASES = {1: phase_1, 2: phase_2, 3: phase_3, 4: phase_4}
+PHASES = {1: phase_1, 2: phases_2_and_3, 4: phase_4}   # dbt does 2 and 3 together
 
 
 def main() -> None:

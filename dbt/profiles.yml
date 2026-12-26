@@ -1,0 +1,15 @@
+# Login comes from .env, so there is no password here.
+# src/transform.py starts dbt and sets these values.
+procurement_audit:
+  target: local
+  outputs:
+    local:
+      type: postgres
+      host: "{{ env_var('DB_HOST') }}"
+      port: "{{ env_var('DB_PORT') | int }}"
+      dbname: "{{ env_var('DB_NAME') }}"
+      user: "{{ env_var('DB_USER') }}"
+      password: "{{ env_var('DB_PASSWORD') }}"
+      sslmode: "{{ env_var('DB_SSLMODE', 'prefer') }}"
+      schema: "{{ env_var('DBT_BUILD_SCHEMA', 'dbt_build') }}"
+      threads: 4

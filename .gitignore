@@ -9,3 +9,8 @@ data/
 .venv/
 __pycache__/
 .pytest_cache/
+# dbt working files
+dbt/target/
+dbt/logs/
+dbt/.user.yml
+logs/

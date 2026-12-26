@@ -1,0 +1,9 @@
+name: procurement_audit
+version: "1.0"
+profile: procurement_audit
+
+models:
+  +materialized: table
+
+flags:
+  send_anonymous_usage_stats: false

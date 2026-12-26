@@ -1,0 +1,35 @@
+sources:
+  - name: raw
+    schema: "{{ env_var('DBT_RAW_SCHEMA', 'public') }}"
+    tables:
+      - name: raw_events
+        description: One row per event, exactly as in the source file. Loaded by Phase 1.
+
+models:
+  - name: bad_items
+    description: Order items with an event before 2018, or in 2020 or later.
+  - name: rejected_events
+    description: Events of the bad items, with the reason. Nothing is deleted silently.
+    columns:
+      - {name: reject_reason, data_tests: [not_null]}
+  - name: clean_events
+    description: Events of the good items, with correct types.
+    columns:
+      - {name: po_item_id, data_tests: [not_null]}
+      - {name: po_number, data_tests: [not_null]}
+      - {name: item_number, data_tests: [not_null]}
+      - {name: item_type, data_tests: [not_null]}
+      - {name: item_category, data_tests: [not_null]}
+      - {name: document_type, data_tests: [not_null]}
+      - {name: document_category, data_tests: [not_null]}
+      - {name: company, data_tests: [not_null]}
+      - {name: source_system, data_tests: [not_null]}
+      - {name: vendor_id, data_tests: [not_null]}
+      - {name: vendor_name, data_tests: [not_null]}
+      - {name: gr_based_invoice, data_tests: [not_null]}
+      - {name: goods_receipt_expected, data_tests: [not_null]}
+      - {name: event_index, data_tests: [not_null]}
+      - {name: activity, data_tests: [not_null]}
+      - {name: event_time_utc, data_tests: [not_null]}
+      - {name: user_id, data_tests: [not_null]}
+      - {name: net_worth_eur, data_tests: [not_null]}

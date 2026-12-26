@@ -2,8 +2,7 @@
 import pytest
 
 from src import audit
-from src.clean import clean
-from src.model import build_model
+from src.transform import transform
 
 STEPS = ["Create Purchase Order Item", "Record Goods Receipt",
          "Record Invoice Receipt", "Clear Invoice"]
@@ -34,8 +33,7 @@ def order(raw):
 def flagged(conn, rule):
     if not audit.read_query(audit.RULES_DIR / f"{rule}.sql"):
         pytest.skip(f"{rule} is not written yet")
-    clean(conn)
-    build_model(conn)
+    transform(conn)
     audit.run_audit(conn)
     return {r[0] for r in conn.execute(
         "SELECT po_item_id FROM audit_findings WHERE rule_name = %s", (rule,))}

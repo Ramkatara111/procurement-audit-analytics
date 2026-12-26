@@ -50,7 +50,7 @@ The screenshots use Indian number format: 2,51,468 is 251,468.
 Put `BPI_Challenge_2019.xes` in `data/raw/`, then:
 ```powershell
 py -3.14 -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m pip install -r requirements-pipeline.txt
 .\.venv\Scripts\python.exe scripts\setup_db.py       # once, asks for the postgres password
 .\.venv\Scripts\python.exe scripts\setup_reader.py   # once, creates the read-only user
 .\.venv\Scripts\python.exe run.py                    # phases 1 to 4
@@ -58,5 +58,7 @@ py -3.14 -m venv .venv
 .\.venv\Scripts\python.exe -m streamlit run app.py --server.address localhost   # app, needs GEMINI_API_KEY in .env
 ```
 Dashboard: open `dashboard/ProcurementAudit.pbip` in Power BI Desktop.
+
+The cleaning and the star schema are built and tested with **dbt** ([models and tests](dbt)).
 
 More: [how it works](explain.md), [decisions](decision.md), [problems and fixes](challenges.md), [plan](plan.md).

@@ -221,3 +221,21 @@ Each entry: the options, what we chose, why, and the downside.
 - **Chose:** 5,000 made-up orders that go through the real cleaning, model and audit code.
 - **Why:** the real file is 728 MB and stays on my PC. With made-up data, the database and safety tests also run on GitHub.
 - **Downside:** one test needs the real file, so it is skipped there. The real totals, such as 251,734 order items, are only checked by `run.py` on my PC.
+
+### 35. dbt for the cleaning and the star schema
+- **Options:** keep the SQL files started by Python; move only phases 2 and 3 to dbt; move everything.
+- **Chose:** phases 2 and 3. Loading stays in Python, because dbt does not load data. The audit rules stay plain SQL files, because they are short and easy to show to an auditor.
+- **Why:** dbt finds the order of the tables itself, and the tests sit next to the tables. It is also a common tool in data engineering jobs.
+- **Downside:** more packages, and a test run is slower, because dbt takes a few seconds to start.
+
+### 36. dbt builds in a separate schema first
+- **Options:** let dbt replace the real tables directly; build in `public_dbt`, test, then move the tables.
+- **Chose:** build, test, then move everything in one transaction.
+- **Why:** dbt replaces tables one by one. A failed test could leave new and old tables mixed, and an auditor could draw wrong conclusions.
+- **Downside:** needs about 600 MB of extra disk space during a run. The new tables get their read-only rights again in phase 4, so the local app cannot read them for a few seconds.
+
+### 37. Tests instead of database constraints
+- **Options:** keep primary keys, foreign keys and checks in PostgreSQL; use dbt tests and unique indexes.
+- **Chose:** dbt tests and unique indexes.
+- **Why:** the tables are only written by this pipeline, and every run tests them before they are used.
+- **Downside:** PostgreSQL itself no longer stops a wrong row that somebody adds by hand.

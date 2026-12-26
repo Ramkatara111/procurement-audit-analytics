@@ -13,6 +13,7 @@ Status: `todo`, `in progress`, `done`. On 2026-12-26 I asked for phases 4 to 6 t
 | Online version | done |
 | Audit upgrade | done |
 | Automatic tests | done |
+| dbt | built and proven on branch `dbt`, not merged yet |
 
 ## Phase 1: Convert and load
 - [x] Check the MD5
@@ -83,3 +84,9 @@ Status: `todo`, `in progress`, `done`. On 2026-12-26 I asked for phases 4 to 6 t
 - [x] Workflow that runs the tests on every push
 - [x] First real run on GitHub passed
 - [x] Badge in the README
+
+## dbt (branch `dbt`)
+- [x] Cleaning and star schema as dbt models, with 54 dbt tests
+- [x] Full data: all 6 tables have exactly the same rows and columns as before
+- [x] `run.py`, the tests and GitHub Actions use dbt
+- [ ] Merge into `main`, install dbt in `.venv`, run `run.py --from-phase 2` once on the real tables

@@ -1,0 +1,4 @@
+-r requirements.txt
+# Only for the pipeline and tests. The live app does not need dbt.
+dbt-core==1.12.8
+dbt-postgres==1.11.0

@@ -4,7 +4,7 @@ from decimal import Decimal
 
 import pytest
 
-from src.clean import clean
+from src.transform import transform
 
 
 def items(conn, table, column):
@@ -16,7 +16,7 @@ def test_one_bad_event_rejects_the_whole_item(raw, test_conn):
     raw("old", "1948-01-26T22:59:00.000Z", "2018-05-01T10:00:00.000Z")
     raw("future", "2018-05-01T10:00:00.000Z", "2020-04-09T21:59:00.000Z")
     raw("both", "2001-01-01T10:00:00.000Z", "2020-04-09T21:59:00.000Z")
-    clean(test_conn)
+    transform(test_conn)
     assert items(test_conn, "clean_events", "po_item_id") == {"good"}
     reasons = dict(test_conn.execute(
         "SELECT DISTINCT case_concept_name, reject_reason FROM rejected_events").fetchall())
@@ -33,22 +33,22 @@ def test_exact_boundaries(raw, test_conn):
     raw("first minute of 2018", "2018-01-01T00:00:00.000Z")
     raw("last minute of 2019", "2019-12-31T23:59:00.000Z")
     raw("first minute of 2020", "2020-01-01T00:00:00.000Z")
-    clean(test_conn)
+    transform(test_conn)
     assert items(test_conn, "clean_events", "po_item_id") == {
         "first minute of 2018", "last minute of 2019"}
 
 
-def test_time_is_not_shifted_when_the_session_is_in_india(raw, test_conn):
-    test_conn.execute("SET timezone TO 'Asia/Kolkata'")
+def test_time_is_not_shifted_when_the_session_is_in_india(raw, test_conn, monkeypatch):
+    monkeypatch.setenv("PGTZ", "Asia/Kolkata")   # every new connection, so also dbt's
     raw("a", "2018-01-02T22:59:00.000Z")
-    clean(test_conn)
+    transform(test_conn)
     assert items(test_conn, "clean_events", "event_time_utc") == {datetime(2018, 1, 2, 22, 59)}
 
 
 def test_types(raw, test_conn):
     raw("a", "2018-01-02T22:59:00.000Z",
         event_cumulative_net_worth_eur="2.899453E7", case_spend_area_text=None)
-    clean(test_conn)
+    transform(test_conn)
     row = test_conn.execute("""SELECT net_worth_eur, goods_receipt_expected,
         gr_based_invoice, item_number, spend_area FROM clean_events""").fetchone()
     assert row == (Decimal("28994530"), True, False, "00001", None)
@@ -57,16 +57,16 @@ def test_types(raw, test_conn):
 def test_cleaning_twice_gives_the_same_result(raw, test_conn):
     raw("good", "2018-05-01T10:00:00.000Z")
     raw("old", "1948-01-26T22:59:00.000Z")
-    clean(test_conn)
-    clean(test_conn)
+    transform(test_conn)
+    transform(test_conn)
     assert test_conn.execute("SELECT count(*) FROM clean_events").fetchone()[0] == 1
     assert test_conn.execute("SELECT count(*) FROM rejected_events").fetchone()[0] == 1
 
 
 def test_failed_check_keeps_the_previous_result(raw, test_conn):
     raw("good", "2018-05-01T10:00:00.000Z")
-    clean(test_conn)
-    raw("problem", "2018-05-01T10:00:00.000Z", event_user="someone else")
-    with pytest.raises(ValueError, match="Cleaning check failed"):
-        clean(test_conn)
+    transform(test_conn)
+    raw("problem", "2018-05-01T10:00:00.000Z", event_user="user_002")
+    with pytest.raises(ValueError, match="user_is_same_as_resource"):
+        transform(test_conn)
     assert items(test_conn, "clean_events", "po_item_id") == {"good"}
