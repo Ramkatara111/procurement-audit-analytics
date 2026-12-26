@@ -1,5 +1,8 @@
 """Shared test setup."""
+import os
+
 import pytest
+from dotenv import load_dotenv
 
 from src import config
 from src.config import CSV_COLUMNS, SQL_DIR, db_column
@@ -8,8 +11,9 @@ from src.config import CSV_COLUMNS, SQL_DIR, db_column
 @pytest.fixture
 def test_conn():
     """A connection that works in a temporary schema, never on the real tables."""
-    if not (config.ROOT / ".env").exists():
-        pytest.skip("no .env: run scripts/setup_db.py")
+    load_dotenv(config.ROOT / ".env")
+    if not os.getenv("DB_PASSWORD"):
+        pytest.skip("no database login: run scripts/setup_db.py")
     with config.connect() as conn:
         conn.autocommit = True
         conn.execute("DROP SCHEMA IF EXISTS test_pipeline CASCADE")
